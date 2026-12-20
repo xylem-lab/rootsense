@@ -1509,11 +1509,11 @@ svg { display: block; }
 }
 .hs1-lede .flags { vertical-align: -5px; margin-right: 10px; }
 .hs1-lede .flags img { width: 22px; height: 22px; }
-.hs1-by { margin: -10px 0 0; max-width: 760px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
-.hs1-by a { color: var(--ink-2); text-decoration: none; }
+.hs1-by { margin: -12px 0 0; font-size: 12px; line-height: 1.4; letter-spacing: .01em; color: var(--ink-3); white-space: nowrap; }
+.hs1-by a { color: var(--ink-3); text-decoration: none; }
 .hs1-by a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .hs1-by .by-short { display: none; }
-.hs1-by .by-full, .hs1-by .by-aff { display: block; }
+.hs1-by .by-full { display: inline; }
 /* a short screen keeps the title, line and byline inside the top half */
 @media (max-height: 860px) and (min-width: 761px) {
   .hs1-mark { font-size: min(clamp(40px, 5vw, 80px), 8vh); }
@@ -1674,8 +1674,8 @@ svg { display: block; }
   .hero .hs1 { gap: 14px; }
   .hs1-lede { font-size: 14px; }
   .hs1-by { margin-top: -4px; font-size: 11px; }
-  .hs1-by .by-full, .hs1-by .by-aff { display: none; }
-  .hs1-by .by-short { display: block; }
+  .hs1-by .by-full { display: none; }
+  .hs1-by .by-short { display: inline; }
   .hnote { right: 20px; bottom: 20px; }
   .hs3-copy { left: 20px; right: 20px; width: auto; top: calc(var(--bar-h) + 12px); transform: none; }
   .hs3 .h2 { font-size: 24px; margin-bottom: 12px; }
