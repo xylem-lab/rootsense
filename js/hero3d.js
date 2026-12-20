@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
+import { OrbitControls } from './vendor/three/OrbitControls.js';
 
 const FIELD = window.RS_FIELD;
 const canvas = document.getElementById('hero3d');
@@ -330,31 +331,37 @@ function start() {
     tag(pin.id, st, 3.1, '', 2);
   });
 
-  /* ---- the probe, 5 cm down: drawn on the soil face nearest the camera,
-     under the station closest to that face, much larger than life so it
-     reads at this size. A cable rises from it to the surface. ---- */
+  /* ---- the probe, 5 cm down, as in the paper's figure: a small body with
+     two steel prongs, lying flat. Drawn on the soil face nearest the
+     camera, under the station closest to that face, much larger than life
+     so it reads at this size. Its cable rises to the surface. ---- */
+  let probe = null;
   {
     const near = pins.reduce((b, p) => (p.x > b.x ? p : b), pins[0] || { x: 0, y: 0 });
-    const pz = clamp(near.y, -EXT / 2 + 14, EXT / 2 - 14);
-    const PD = 4.5;                       /* 5 cm, drawn to the probe's own exaggerated scale */
+    const pz = clamp(near.y, -EXT / 2 + 16, EXT / 2 - 16);
+    const PD = 5;                         /* 5 cm, at the probe's own drawn scale */
     const pg = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 20, 20), white);
-    body.rotation.x = Math.PI / 2;
+    const grey = new THREE.MeshStandardMaterial({ color: 0xdcdfe2, roughness: 0.4 });
+    const cap = new THREE.MeshStandardMaterial({ color: 0x9aa1a7, roughness: 0.5 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.6, 6.4), grey);
+    body.position.z = 7;
     pg.add(body);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3.2, 20), steel);
-    tip.rotation.x = Math.PI / 2;
-    tip.position.z = -11.6;
-    pg.add(tip);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 3, 20), new THREE.MeshStandardMaterial({ color: 0xd01026, roughness: 0.5 }));
-    band.rotation.x = Math.PI / 2;
-    band.position.z = 8.5;
-    pg.add(band);
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, PD + 0.4, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.7 }));
-    cable.position.set(0, (PD + 0.4) / 2, 10.2);
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.0, 1.0), cap);
+    neck.position.z = 3.4;
+    pg.add(neck);
+    [-0.65, 0.65].forEach((dy) => {
+      const prong = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 11, 10), steel);
+      prong.rotation.x = Math.PI / 2;
+      prong.position.set(0, dy, -2.6);
+      pg.add(prong);
+    });
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, PD + 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.7 }));
+    cable.position.set(0, (PD + 0.6) / 2, 9.6);
     pg.add(cable);
-    pg.position.set(EXT / 2 + 0.6, -PD, pz);
+    pg.position.set(EXT / 2 + 0.7, -PD, pz);
     life.add(pg);
-    tag('Probe, 5 cm down', pg, -1.5, 'is-probe', 2);
+    tag('Probe at 5 cm', pg, -1.6, 'is-probe', 2);
+    probe = pg;
   }
 
   /* ---- the site data logger: the stations send their readings to it over
@@ -457,6 +464,73 @@ function start() {
     camera.updateProjectionMatrix();
   }
 
+  /* ---- a dotted line from the probe in the model to the probe card ---- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const lead = document.createElementNS(NS, 'svg');
+  lead.setAttribute('class', 'lead3d');
+  lead.setAttribute('aria-hidden', 'true');
+  const leadPath = document.createElementNS(NS, 'path');
+  const leadDot = document.createElementNS(NS, 'circle');
+  leadDot.setAttribute('r', '3');
+  lead.append(leadPath, leadDot);
+  room.appendChild(lead);
+  const card = section.querySelector('.hs3 .probe-card');
+  function placeLead(show) {
+    lead.style.opacity = show.toFixed(3);
+    if (show < 0.01 || !probe || !card) return;
+    v3.set(0, 0, 0);
+    probe.localToWorld(v3);
+    v3.project(camera);
+    const w = canvas.clientWidth, hh = canvas.clientHeight;
+    const x0 = (v3.x + 1) / 2 * w, y0 = (1 - v3.y) / 2 * hh;
+    const rr = room.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    const x1 = cr.left - rr.left - 6, y1 = cr.top - rr.top + cr.height / 2;
+    leadPath.setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1));
+    leadDot.setAttribute('cx', x0.toFixed(1));
+    leadDot.setAttribute('cy', y0.toFixed(1));
+  }
+
+  /* ---- explore: the farm full screen, to turn, zoom and move around ---- */
+  let explore = false, controls = null;
+  const openBtn = section.querySelector('.explore-open');
+  const closeBtn = section.querySelector('.explore-close');
+  function farmCentre() {
+    const g = levels[2].g, c = new THREE.Vector3(0, -SCALES[2].depth * 0.3, 0);
+    return g.localToWorld(c);
+  }
+  function setExplore(on) {
+    if (on === explore) return;
+    explore = on;
+    room.classList.toggle('is-explore', on);
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    if (on) {
+      if (!controls) {
+        controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.rotateSpeed = 0.6;
+        controls.minDistance = 40;
+        controls.maxDistance = 900;
+        controls.maxPolarAngle = 88 * Math.PI / 180;
+      }
+      camera.clearViewOffset();
+      controls.target.copy(farmCentre());
+      controls.enabled = true;
+      controls.update();
+      camera.near = 0.5;
+      camera.far = 6000;
+      camera.updateProjectionMatrix();
+      closeBtn && closeBtn.focus();
+    } else {
+      if (controls) controls.enabled = false;
+      openBtn && openBtn.focus();
+    }
+    size();
+  }
+  openBtn && openBtn.addEventListener('click', () => setExplore(true));
+  closeBtn && closeBtn.addEventListener('click', () => setExplore(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setExplore(false); });
+
   /* ---- render: continuous while on screen, still when reduced motion ---- */
   let pe = -1, bob = 0, running = false, visible = true, last = performance.now(), orbit = 0.6;
   function wake() { if (!running && visible) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
@@ -512,8 +586,10 @@ function start() {
       setOpacity(lv, o);
       lv.g.visible = o > 0.003;
       lv.g.scale.setScalar(sc);
-      lv.g.position.y = y;
-      lv.g.rotation.y = (1 - e) * -2 * Math.PI / 3;
+      /* in, it turns a third of a turn as it drops into place; out, it
+         turns on the same way as it rises off */
+      lv.g.position.y = y + past * EXT * 0.45;
+      lv.g.rotation.y = (1 - e) * -2 * Math.PI / 3 + past * 2 * Math.PI / 3;
     });
     if (T !== lastT) { renderer.shadowMap.needsUpdate = true; lastT = T; }
     const ti = Math.min(1, Math.floor(T)), tf = T - ti;
@@ -535,6 +611,14 @@ function start() {
     bob = reduced ? 0 : -Math.sin(now / 1400) * 2.5;
     sat.position.set(Math.cos(orbit) * ORBIT_R, lift + ORBIT_Y + Math.sin(orbit * 2) * 6, Math.sin(orbit) * ORBIT_R * 0.55);
     sat.rotation.set(SAT_TILT[0], -orbit + Math.PI / 2 + SAT_TILT[1], SAT_TILT[2]);
+    if (explore) {
+      controls.update();
+      renderer.render(scene, camera);
+      placeTags([0, 0, 1]);
+      placeLead(0);
+      requestAnimationFrame(frame);
+      return;
+    }
     placeCamera(tilt, lift, S, 0, aimDepth);
     /* while the picture sits in the lower part of the page, the camera
        frames the 3 km cell in the middle of that part */
@@ -543,6 +627,8 @@ function start() {
     if (shift > 0.5) camera.setViewOffset(w, h, 0, -shift, w, h); else camera.clearViewOffset();
     renderer.render(scene, camera);
     placeTags([0, 0, R * sm(1.7, 2, T)]);
+    placeLead(R * sm(1.8, 2, T) * PC);
+    if (openBtn) openBtn.classList.toggle('is-on', PC > 0.5);
     if (reduced) { running = false; return; }
     if (visible) requestAnimationFrame(frame); else running = false;
   }
