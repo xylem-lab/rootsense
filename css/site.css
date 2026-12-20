@@ -125,6 +125,13 @@ svg { display: block; }
   font-size: var(--text-md);
   letter-spacing: -0.005em;
 }
+.brand-umd { position: relative; display: block; height: 28px; }
+.brand-umd img { display: block; height: 28px; width: auto; }
+.brand-umd .on-night { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur) var(--ease); }
+.bar.is-night .brand-umd .on-night { opacity: 1; }
+.bar.is-night .brand-umd .on-light { opacity: 0; }
+.brand-umd .on-light { transition: opacity var(--dur) var(--ease); }
+.brand-name { padding-left: var(--space-3); margin-left: var(--space-1); border-left: 1px solid currentColor; line-height: 20px; }
 .brand-mark { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .brand-mark .brand-root { stroke: var(--mark); }
 .nav {
@@ -1110,6 +1117,7 @@ svg { display: block; }
 @media (max-width: 1080px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
   .bar-org { display: none; }
+  .brand-umd, .brand-umd img { height: 22px; }
 }
 @media (max-width: 900px) {
   .descent-grid { grid-template-columns: 1fr; gap: 0; align-content: start; padding-top: calc(var(--bar-h) + var(--space-4)); height: 100%; }
