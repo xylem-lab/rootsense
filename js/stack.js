@@ -277,7 +277,7 @@
     d.onload = function () {
       var m = document.createElement('script');
       m.type = 'module';
-      m.src = 'js/field3d.js?v=6';
+      m.src = 'js/field3d.js?v=7';
       document.body.appendChild(m);
     };
     document.body.appendChild(d);

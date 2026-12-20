@@ -184,7 +184,12 @@ function start() {
     geo.computeVertexNormals();
     return geo;
   }
-  const trees = FIELD.trees;
+  /* each station stands in its own clearing: drop any tree whose widest
+     crown (main blob plus side blobs, about 1.7 x its radius) would reach
+     within 5 m of a mast or its panel */
+  const CLEAR = 5;
+  const trees = FIELD.trees.filter(([x, z, r]) =>
+    (window.RS_PINS || []).every((p) => Math.hypot(x - p.x, z - p.y) > r * 1.7 + CLEAR));
   const trunkGeo = new THREE.CylinderGeometry(0.16, 0.32, 1, 7);
   trunkGeo.translate(0, 0.5, 0);
   const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.9 }), trees.length);
