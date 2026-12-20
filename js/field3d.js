@@ -372,7 +372,8 @@ function start() {
   /* ---- walking: WASD or arrows move you over the ground, and a station
      button flies you to it ---- */
   const keys = new Set();
-  const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+  /* up and down arrows stay with the page, so the keyboard can always scroll on */
+  const MOVE = { KeyW: [0, 1], KeyS: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
   window.addEventListener('keydown', (e) => {
     if (!live || !MOVE[e.code] || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target;

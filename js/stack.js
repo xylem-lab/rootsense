@@ -194,8 +194,9 @@
     if (r.bottom < 0 || r.top > vh) return;
     var q = clamp(-r.top / (r.height - vh), 0, 1);
     /* 0 to 3: the four plates. 3 to 4: the field grows into the 3D view
-       (field3d.js). The last stretch of the section is free play. */
-    var P4 = clamp((q - 0.02) / 0.8, 0, 1) * 4;
+       (field3d.js). A short hold at the end, under half a screen, then the
+       page moves on; a long hold reads as the page being stuck. */
+    var P4 = clamp((q - 0.02) / 0.92, 0, 1) * 4;
     var P = Math.min(P4, 3), F = P4 - 3;
     var fa = smooth(clamp(F / 0.35, 0, 1));
 
@@ -292,7 +293,7 @@
     d.onload = function () {
       var m = document.createElement('script');
       m.type = 'module';
-      m.src = 'js/field3d.js?v=7';
+      m.src = 'js/field3d.js?v=8';
       document.body.appendChild(m);
     };
     document.body.appendChild(d);
