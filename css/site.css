@@ -692,7 +692,7 @@ svg { display: block; }
 }
 
 /* ---------- shared section frame ---------- */
-.network, .impact, .next, .paper { padding: var(--space-32) 0; }
+.network, .impact, .next, .paper, .method { padding: var(--space-32) 0; }
 .impact, .paper { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .section-head {
   display: grid;
@@ -1278,7 +1278,7 @@ svg { display: block; }
   align-items: center;
 }
 .workflow {
-  margin: var(--space-16) 0 0;
+  margin: var(--space-10, 40px) 0 0;
   padding: var(--space-6);
   background: #fff;
   border-radius: var(--radius-surface);
