@@ -556,7 +556,11 @@ function start() {
     const S = sm(0.19, 0.24, p);
     /* as on the first site: the scales move straight with the scroll, no
        holds and no motion of their own */
-    const T = 2 * clamp((p - 0.25) / 0.6, 0, 1);
+    /* each scale holds still for the first third of its scroll, then the
+       change runs in one move: the old block twists out as the new one
+       twists in. Nothing drifts while you read. */
+    const TR = 2 * clamp((p - 0.25) / 0.6, 0, 1);
+    const T = Math.floor(TR) + sm(0.35, 1, TR - Math.floor(TR));
     const PC = sm(0.84, 0.89, p);
     if (p !== lastP) {
       const st = section.style;
@@ -609,7 +613,7 @@ function start() {
     /* as on the first site: one fixed tilt, and a slow, steady turn tied
        to the scroll, never a move of its own */
     view.el = 32; view.az = 32 + T * 16;
-    bob = reduced ? 0 : -Math.sin(now / 1400) * 2.5;
+    bob = 0;
     sat.position.set(Math.cos(orbit) * ORBIT_R, lift + ORBIT_Y + Math.sin(orbit * 2) * 6, Math.sin(orbit) * ORBIT_R * 0.55);
     sat.rotation.set(SAT_TILT[0], -orbit + Math.PI / 2 + SAT_TILT[1], SAT_TILT[2]);
     if (explore) {
