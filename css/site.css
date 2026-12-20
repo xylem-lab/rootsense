@@ -153,7 +153,12 @@ svg { display: block; }
   height: 2px;
   background: var(--mark);
 }
-.bar-org { font-size: var(--text-sm); opacity: .7; }
+.bar-org { position: relative; display: block; height: 28px; margin-left: var(--space-4); }
+.bar-org img { display: block; height: 28px; width: auto; }
+.bar-org .on-night { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur) var(--ease); }
+.bar-org .on-light { transition: opacity var(--dur) var(--ease); }
+.bar.is-night .bar-org .on-night { opacity: 1; }
+.bar.is-night .bar-org .on-light { opacity: 0; }
 
 /* ---------- 1. hero ---------- */
 .hero {
@@ -1200,3 +1205,5 @@ svg { display: block; }
 .brand-foot { color: var(--night-ink); }
 .brand-foot .brand-umd img { display: block; }
 .brand-foot .brand-name { border-left-color: rgba(241, 238, 234, .24); }
+.foot-org { display: inline-flex; align-items: center; gap: var(--space-3); }
+.foot-org img { display: block; height: 28px; width: auto; }
