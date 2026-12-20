@@ -1543,19 +1543,19 @@ svg { display: block; }
 .hs3-side {
   position: absolute;
   right: 48px;
-  top: 50%;
-  width: 240px;
-  transform: translateY(-50%);
+  bottom: 40px;
+  width: 260px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 0;
+  z-index: 3;
 }
-.hs3 .probe-card { position: relative; right: auto; bottom: auto; display: block; }
+.hs3 .probe-card { position: relative; right: auto; bottom: auto; display: block; width: 100%; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
 
 /* the dark room's note */
 .hnote {
   position: absolute;
-  right: 48px;
+  left: 48px;
   bottom: 36px;
   margin: 0;
   padding-top: 8px;
@@ -1564,7 +1564,7 @@ svg { display: block; }
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: .04em;
-  text-align: right;
+  text-align: left;
   text-transform: uppercase;
   opacity: calc(var(--r, 0) * .8);
   z-index: 2;
@@ -1683,7 +1683,7 @@ svg { display: block; }
   .hs1-by { margin-top: -4px; font-size: 11px; }
   .hs1-by .by-full { display: none; }
   .hs1-by .by-short { display: inline; }
-  .hnote { right: 20px; bottom: 20px; }
+  .hnote { left: auto; right: 20px; bottom: 20px; text-align: right; }
   .hs3-copy { left: 20px; right: 20px; width: auto; top: calc(var(--bar-h) + 12px); transform: none; }
   .hs3 .h2 { font-size: 24px; margin-bottom: 12px; }
   .hs3 .step { padding-top: 6px; padding-bottom: 6px; }

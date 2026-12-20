@@ -638,7 +638,7 @@ function start() {
       requestAnimationFrame(frame);
       return;
     }
-    fitK = lerp(1, 0.68, sm(1, 2, T));
+    fitK = lerp(1, 0.9, sm(1, 2, T));   /* the deep 200 m block only a touch smaller, so all three read the same size */
     placeCamera(tilt, lift, S, 0, aimDepth);
     /* while the picture sits in the lower part of the page, the camera
        frames the 3 km cell in the middle of that part */
@@ -647,7 +647,7 @@ function start() {
     const shift = (1 - O) * h * (1 - SPLIT) * 0.4 + (camera.aspect < 0.9 ? S * h * 0.1 : 0);
     /* on a wide screen the blocks sit in the open space right of the text,
        a little less far right at 200 m to leave room for the probe card */
-    const side = camera.aspect > 1.2 ? -S * w * lerp(0.13, 0.08, sm(1, 2, T)) : 0;
+    const side = camera.aspect > 1.2 ? -S * w * 0.13 : 0;
     if (shift > 0.5 || side < -0.5) camera.setViewOffset(w, h, side, -shift, w, h); else camera.clearViewOffset();
     renderer.render(scene, camera);
     placeTags([0, 0, R * sm(1.7, 2, T)]);
