@@ -154,6 +154,8 @@ svg { display: block; }
   background: var(--mark);
 }
 .bar-org { position: relative; display: block; height: 28px; margin-left: var(--space-4); }
+.bar-org:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.foot-org a { display: block; }
 .bar-org img { display: block; height: 28px; width: auto; }
 .bar-org .on-night { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur) var(--ease); }
 .bar-org .on-light { transition: opacity var(--dur) var(--ease); }
@@ -1107,17 +1109,32 @@ svg { display: block; }
 }
 .photo figcaption span { margin-left: var(--space-2); color: var(--ink-3); }
 
-.people {
+/* credits, as the network sites list them: who leads, who built it, who funds it */
+.credits {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-6);
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-8);
   margin-top: var(--space-12);
   padding-top: var(--space-6);
   border-top: 1px solid var(--line);
 }
-.people div { display: flex; flex-direction: column; gap: var(--gap-label); }
-.people-label { font-size: var(--text-sm); line-height: var(--lead-sm); color: var(--ink-3); }
-.people-name { font-size: var(--text-lg); line-height: var(--lead-md); font-weight: 500; }
+.cr-col { display: flex; flex-direction: column; }
+.cr-head { margin: 0 0 var(--space-3); font-size: var(--text-sm); line-height: var(--lead-sm); font-weight: 500; color: var(--ink-3); }
+.cr-head + .cr-name, .cr-col > .cr-name { margin: 0; }
+.cr-col > .cr-role + .cr-head { margin-top: var(--space-6); }
+.cr-name { display: block; font-size: var(--text-md, 16px); line-height: 1.35; font-weight: 500; color: var(--ink); }
+.cr-aff, .cr-role { display: block; margin: 2px 0 0; font-size: var(--text-sm); line-height: var(--lead-sm); color: var(--ink-2); }
+.cr-role { color: var(--ink-3); }
+.cr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.cr-text { margin: 0 0 var(--space-3); font-size: var(--text-sm); line-height: var(--lead-sm); color: var(--ink-2); }
+.cite {
+  margin-top: var(--space-8);
+  padding: var(--space-5, 20px) var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.cite-head { margin: 0 0 var(--space-2); font-size: var(--text-sm); line-height: var(--lead-sm); font-weight: 500; color: var(--ink-3); }
+.cite-text { margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--ink); }
 
 /* ---------- footer ---------- */
 .foot { background: var(--night); color: var(--night-ink-2); }
@@ -1166,6 +1183,11 @@ svg { display: block; }
   transform: rotate(-1.2deg) skewX(-8deg) scaleX(var(--hp));
 }
 .hl .w { opacity: 1; }
+/* the same stroke on the opening line, pulled across once the page loads */
+.hl-in { --hp: 1; color: var(--ink); }
+.hl-in::before { animation: hl-pull .9s cubic-bezier(.3, .7, .2, 1) .7s both; }
+@keyframes hl-pull { from { transform: rotate(-1.2deg) skewX(-8deg) scaleX(0); } to { transform: rotate(-1.2deg) skewX(-8deg) scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .hl-in::before { animation: none; } }
 [data-m="words"] .w {
   --w: clamp(0, calc(var(--k, 1) * (var(--n) + 3) - var(--i)), 1);
   display: inline-block;
@@ -1194,7 +1216,7 @@ svg { display: block; }
   .net-map { position: relative; top: 0; }
   .road { grid-template-columns: 1fr 1fr; row-gap: var(--space-12); }
   .road::before, .road::after { display: none; }
-  .people { grid-template-columns: 1fr; }
+  .credits { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
 }
 @media (max-width: 760px) {
   .facts { grid-template-columns: repeat(2, max-content); gap: var(--space-6) var(--space-10); }
@@ -1518,7 +1540,7 @@ svg { display: block; }
   flex-direction: column;
   gap: 32px;
 }
-.hs3 .probe-card { position: relative; right: auto; bottom: auto; }
+.hs3 .probe-card { position: relative; right: auto; bottom: auto; display: block; }
 
 /* the dark room's note */
 .hnote {
@@ -1628,9 +1650,11 @@ svg { display: block; }
   font: 500 13px/1 var(--font-ui);
   cursor: pointer;
 }
+@media (max-width: 520px) {
+  .credits { grid-template-columns: 1fr; }
+}
 @media (max-width: 760px) {
-  .explore-open { left: 20px; bottom: 20px; }
-  .lead3d { display: none; }
+  .explore-open { left: 20px; bottom: 20px; height: 36px; }
 }
 
 .hx { opacity: 0; animation: hx-in 1.2s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i) * 140ms + 150ms); }
@@ -1641,7 +1665,11 @@ svg { display: block; }
   .hs3-copy { left: 20px; right: 20px; width: auto; top: calc(var(--bar-h) + 12px); transform: none; }
   .hs3 .h2 { font-size: 24px; margin-bottom: 12px; }
   .hs3 .step { padding-top: 6px; padding-bottom: 6px; }
-  .hs3-side { display: none; }
+  /* the probe card sits under the farm, above the explore button */
+  .hs3-side { left: 20px; right: auto; top: auto; bottom: 72px; width: min(260px, calc(100% - 40px)); transform: none; gap: 0; }
+  .hs3 .probe-card { display: block; width: 100%; }
+  /* the credits give way to the probe card at the 200 m step */
+  .hnote { font-size: 8px; max-width: 150px; opacity: calc(1 - var(--pc, 0)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hx { animation: none; opacity: 1; }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/site.css?v=39">
+<link rel="stylesheet" href="css/site.css?v=44">
 </head>
 <body>
 
@@ -32,10 +32,10 @@
     <a href="#method">How it works</a>
   </nav>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open the section menu"><span></span><span></span></button>
-  <span class="bar-org" role="img" aria-label="The Xylem Lab">
+  <a class="bar-org" href="https://www.xylemlab.org/" target="_blank" rel="noopener" aria-label="The Xylem Lab website">
     <img class="on-light" src="img/xylem-logo.png" alt="" width="425" height="96">
     <img class="on-night" src="img/xylem-logo-white.png" alt="" width="425" height="96">
-  </span>
+  </a>
 </header>
 
 <main>
@@ -48,7 +48,7 @@
 
       <div class="hs1 hero-inner">
         <h1 class="hs1-mark hx" style="--i:1">The ground truth<br>under Africa’s farms.</h1>
-        <p class="hs1-lede hx" style="--i:2"><span class="flags" role="img" aria-label="Kenya, Tanzania and Uganda"><img src="img/flag-ke.png" alt="" width="96" height="96"><img src="img/flag-tz.png" alt="" width="96" height="96"><img src="img/flag-ug.png" alt="" width="96" height="96"></span>Nine stations on working farms in Kenya, Tanzania and Uganda, reading the soil 5 cm down, so satellites can be checked against the ground.</p>
+        <p class="hs1-lede hx" style="--i:2"><span class="flags" role="img" aria-label="Kenya, Tanzania and Uganda"><img src="img/flag-ke.png" alt="" width="96" height="96"><img src="img/flag-tz.png" alt="" width="96" height="96"><img src="img/flag-ug.png" alt="" width="96" height="96"></span>Nine stations on working farms in Kenya, Tanzania and Uganda, reading the soil <mark class="hl hl-in">5 cm down</mark>, so satellites can be checked against the ground.</p>
       </div>
 
       <div class="hs3" aria-label="From the satellite pixel to the probe">
@@ -88,7 +88,7 @@
         <button class="explore-close" type="button">Close</button>
       </div>
 
-      <p class="hnote">* Kenya site. Imagery: Esri World Imagery.<br>SMAP model: NASA/JPL-Caltech</p>
+      <p class="hnote">* Kenya site, after the study design in Adebayo et al.<br>Imagery: Esri World Imagery. SMAP model: NASA/JPL-Caltech.<br>Flags: public domain. Built with three.js.<br>Stations, logger and probe drawn larger than life.</p>
     </div>
   </section>
 
@@ -246,19 +246,49 @@
         </div>
       </div>
 
-      <div class="people" data-m="rise">
-        <div>
-          <span class="people-label">Lead</span>
-          <span class="people-name">Adebowale Adebayo</span>
+      <div class="credits" data-m="rise">
+        <div class="cr-col">
+          <h3 class="cr-head">Principal investigator</h3>
+          <p class="cr-name">Catherine Nakalembe</p>
+          <p class="cr-aff">Xylem Lab, Department of Geographical Sciences, University of Maryland</p>
+          <p class="cr-role">Funding and supervision</p>
+
+          <h3 class="cr-head">Lead</h3>
+          <p class="cr-name">Adebowale Daniel Adebayo</p>
+          <p class="cr-aff">Department of Geographical Sciences, University of Maryland</p>
+          <p class="cr-role">Study, network design, data processing and release</p>
         </div>
-        <div>
-          <span class="people-label">Lab</span>
-          <span class="people-name">Xylem Lab, Catherine Nakalembe</span>
+
+        <div class="cr-col">
+          <h3 class="cr-head">Co-investigators</h3>
+          <ul class="cr-list">
+            <li><span class="cr-name">Michael Cosh</span><span class="cr-aff">USDA ARS, Hydrology and Remote Sensing Laboratory</span><span class="cr-role">Study and network design</span></li>
+            <li><span class="cr-name">Kyle Frankel Davis</span><span class="cr-aff">University of Delaware</span><span class="cr-role">Manuscript input</span></li>
+            <li><span class="cr-name">Pradeep Kumar Yellapu</span><span class="cr-aff">University of Maryland</span><span class="cr-role">Web portal and station data</span></li>
+          </ul>
         </div>
-        <div>
-          <span class="people-label">Main partner</span>
-          <span class="people-name">University of Maryland</span>
+
+        <div class="cr-col">
+          <h3 class="cr-head">Site teams</h3>
+          <ul class="cr-list">
+            <li><span class="cr-name">Kenneth Kemucie Mwangi</span><span class="cr-aff">World Resources Institute Africa</span><span class="cr-role">Kenya</span></li>
+            <li><span class="cr-name">Sixbert Kajumula Maurice</span><span class="cr-aff">Sokoine University of Agriculture</span><span class="cr-role">Tanzania</span></li>
+            <li><span class="cr-name">Alexander Muhangi</span><span class="cr-aff">Makerere University</span><span class="cr-role">Uganda</span></li>
+            <li><span class="cr-name">Dorothy Okello</span><span class="cr-aff">Makerere University</span><span class="cr-role">Uganda</span></li>
+          </ul>
         </div>
+
+        <div class="cr-col">
+          <h3 class="cr-head">Funding</h3>
+          <p class="cr-text">MPower Early Scholars Investment Fund, through the University of Maryland Division of Research.</p>
+          <p class="cr-text">Flagship Fellowship Program, Graduate School, University of Maryland, College Park.</p>
+          <p class="cr-text">U.S. National Science Foundation grant CBET-2441484, for Kyle Frankel Davis.</p>
+        </div>
+      </div>
+
+      <div class="cite" data-m="rise">
+        <p class="cite-head">Please cite the record as</p>
+        <p class="cite-text">Adebayo, A. D., Maurice, S. K., Muhangi, A., Okello, D., Mwangi, K. K., Yellapu, P. K., Cosh, M., Davis, K. F. and Nakalembe, C. RootSense: A Soil Moisture Monitoring Network for Sub-Saharan African Agricultural Landscapes. Submitted to <em>Scientific Data</em>, 2026.</p>
       </div>
     </div>
   </section>
@@ -291,7 +321,7 @@
       <span class="brand-name">RootSense</span>
     </span>
     <span>Figures are daily means of the hourly record. View only.</span>
-    <span class="foot-org"><img src="img/xylem-logo-white.png" alt="The Xylem Lab" width="425" height="96"><span>University of Maryland, 2026</span></span>
+    <span class="foot-org"><a href="https://www.xylemlab.org/" target="_blank" rel="noopener"><img src="img/xylem-logo-white.png" alt="The Xylem Lab website" width="425" height="96"></a><span>University of Maryland, 2026</span></span>
   </div>
   <p class="wrap foot-credits">Station photos: the RootSense field teams in Uganda and Tanzania. Flags public domain. Satellite views: Esri World Imagery.</p>
 </footer>
@@ -302,7 +332,7 @@
 <script src="js/motion.js?v=33"></script>
 <script src="js/field-data.js"></script>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
-<script type="module" src="js/hero3d.js?v=35"></script>
+<script type="module" src="js/hero3d.js?v=40"></script>
 <script src="js/network.js"></script>
 </body>
 </html>

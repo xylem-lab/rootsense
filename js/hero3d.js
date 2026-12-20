@@ -442,12 +442,14 @@ function start() {
   let lastP = -1, lastT = -1;
   const steps = Array.from(section.querySelectorAll('.hs3 .step'));
 
+  /* the deep 200 m block is framed smaller, to leave room for the probe card */
+  let fitK = 1;
   function placeCamera(k, lift, narrow, up, aimDepth) {
     /* fit a sphere that holds the turning block, the deepest one included */
     const R = 155;
     const wide = camera.aspect > 1;
     const t = Math.tan(camera.fov * Math.PI / 360);
-    const half = Math.min(Math.atan(t * camera.aspect * (wide ? lerp(0.52, 0.42, narrow) : 0.94)), Math.atan(t * (wide ? 0.82 : lerp(0.44, 0.34, narrow))));
+    const half = Math.min(Math.atan(t * camera.aspect * (wide ? lerp(0.52, 0.8 * fitK, narrow) : 0.94)), Math.atan(t * (wide ? lerp(0.82, 1.2 * fitK, narrow) : lerp(0.44, 0.34, narrow))));   /* wide: the room's blocks fill the height */
     const dist = R / Math.sin(half);
     /* from straight above, the 3 km cell takes 40% of a wide screen's width
        (80% of a phone's), so the 9 km around it fills the rest */
@@ -484,7 +486,10 @@ function start() {
     const w = canvas.clientWidth, hh = canvas.clientHeight;
     const x0 = (v3.x + 1) / 2 * w, y0 = (1 - v3.y) / 2 * hh;
     const rr = room.getBoundingClientRect(), cr = card.getBoundingClientRect();
-    const x1 = cr.left - rr.left - 6, y1 = cr.top - rr.top + cr.height / 2;
+    /* on a phone the card sits under the farm, so the line goes to its top */
+    const below = cr.top > y0;
+    const x1 = below ? cr.left - rr.left + cr.width * 0.3 : cr.left - rr.left - 6;
+    const y1 = below ? cr.top - rr.top - 6 : cr.top - rr.top + cr.height / 2;
     leadPath.setAttribute('d', 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1));
     leadDot.setAttribute('cx', x0.toFixed(1));
     leadDot.setAttribute('cy', y0.toFixed(1));
@@ -512,6 +517,11 @@ function start() {
         controls.minDistance = 40;
         controls.maxDistance = 900;
         controls.maxPolarAngle = 88 * Math.PI / 180;
+        /* arrow keys move the farm on screen: up and down go up and down;
+           shift with an arrow turns it */
+        controls.screenSpacePanning = true;
+        controls.keyPanSpeed = 28;
+        controls.listenToKeyEvents(window);
       }
       camera.clearViewOffset();
       controls.target.copy(farmCentre());
@@ -580,12 +590,12 @@ function start() {
        and the blocks above stay, dimmed. All of it moves with the scroll. */
     levels.forEach((lv, j) => {
       const u = T - j;
-      const e = j === 0 ? 1 : sm(0, 1, clamp(u + 1, 0, 1));
+      const e = j === 0 ? 1 : clamp(u + 1, 0, 1);
       const sc = j === 0 ? 1 : lerp(SCALES[j - 1].from, 1, e);
       const y = j === 0 ? 0 : lerp(STACK[j - 1], STACK[j], e);
       /* a block you have left fades out and rises off the top, so only
          the one you are on is in view */
-      const past = sm(0.15, 0.75, u);
+      const past = clamp(u, 0, 1);   /* T is already eased: twist and rise run together */
       const o = (j === 0 ? 1 : clamp(e * 2.2, 0, 1)) * (1 - past) * (u < -1 ? 0 : 1);
       setOpacity(lv, o);
       lv.g.visible = o > 0.003;
@@ -614,7 +624,9 @@ function start() {
        to the scroll, never a move of its own */
     view.el = 32; view.az = 32 + T * 16;
     bob = 0;
-    sat.position.set(Math.cos(orbit) * ORBIT_R, lift + ORBIT_Y + Math.sin(orbit * 2) * 6, Math.sin(orbit) * ORBIT_R * 0.55);
+    /* the blocks are framed closer in the room, so the orbit tightens with them */
+    const oR = ORBIT_R * lerp(1, 0.72, S), oY = ORBIT_Y * lerp(1, 0.5, S);
+    sat.position.set(Math.cos(orbit) * oR, lift + oY + Math.sin(orbit * 2) * 6, Math.sin(orbit) * oR * 0.55);
     sat.rotation.set(SAT_TILT[0], -orbit + Math.PI / 2 + SAT_TILT[1], SAT_TILT[2]);
     if (explore) {
       controls.update();
@@ -624,12 +636,17 @@ function start() {
       requestAnimationFrame(frame);
       return;
     }
+    fitK = lerp(1, 0.68, sm(1, 2, T));
     placeCamera(tilt, lift, S, 0, aimDepth);
     /* while the picture sits in the lower part of the page, the camera
        frames the 3 km cell in the middle of that part */
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    const shift = (1 - O) * h * (1 - SPLIT) * 0.4;
-    if (shift > 0.5) camera.setViewOffset(w, h, 0, -shift, w, h); else camera.clearViewOffset();
+    /* on a phone the scales' text takes the top, so the blocks sit lower */
+    const shift = (1 - O) * h * (1 - SPLIT) * 0.4 + (camera.aspect < 0.9 ? S * h * 0.1 : 0);
+    /* on a wide screen the blocks sit in the open space right of the text,
+       a little less far right at 200 m to leave room for the probe card */
+    const side = camera.aspect > 1.2 ? -S * w * lerp(0.13, 0.08, sm(1, 2, T)) : 0;
+    if (shift > 0.5 || side < -0.5) camera.setViewOffset(w, h, side, -shift, w, h); else camera.clearViewOffset();
     renderer.render(scene, camera);
     placeTags([0, 0, R * sm(1.7, 2, T)]);
     placeLead(R * sm(1.8, 2, T) * PC);
