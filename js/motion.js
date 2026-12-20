@@ -8,6 +8,21 @@
    and the charts and the roadmap line draw with it. */
 (function () {
   'use strict';
+
+  // phone menu: the button opens the section list; a pick, Escape or a tap
+  // outside closes it
+  var bar = document.querySelector('.bar'), toggle = document.querySelector('.nav-toggle');
+  if (bar && toggle) {
+    var setOpen = function (open) {
+      bar.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close the section menu' : 'Open the section menu');
+    };
+    toggle.addEventListener('click', function () { setOpen(!bar.classList.contains('is-open')); });
+    document.querySelectorAll('.nav a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('click', function (e) { if (!bar.contains(e.target)) setOpen(false); });
+  }
   var STILL = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var doc = document.documentElement;
   var bar = document.querySelector('.bar');

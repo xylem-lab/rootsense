@@ -1195,7 +1195,6 @@ svg { display: block; }
   .people { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .nav { display: none; }
   .facts { grid-template-columns: repeat(2, max-content); gap: var(--space-6) var(--space-10); }
   .cards { grid-template-columns: 1fr; }
   .card { min-height: 0; }
@@ -1288,6 +1287,7 @@ svg { display: block; }
   gap: var(--space-4);
 }
 .workflow img { display: block; width: 100%; height: auto; }
+.workflow .wf-part { display: none; }
 .workflow figcaption { font-size: var(--text-sm); line-height: var(--lead-sm); color: var(--ink-2, var(--ink)); max-width: 72ch; }
 .hero-body { display: flex; flex-direction: column; gap: var(--space-8); }
 .hero-photos {
@@ -1353,4 +1353,59 @@ svg { display: block; }
 }
 @media (max-width: 600px) {
   .hero-photos { height: 230px; transform-origin: 0 0; scale: .78; }
+}
+
+/* ---------- the section menu on phones: a button in the bar opens the
+   nav as a panel under it ---------- */
+.nav-toggle { display: none; }
+@media (max-width: 900px) {
+  .nav-toggle {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 36px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0 9px;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .nav-toggle::after { content: ""; position: absolute; inset: -4px; }
+  .nav-toggle span { display: block; height: 1.5px; background: currentColor; transition: transform var(--dur-fast) var(--ease); }
+  .bar.is-open .nav-toggle span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .bar.is-open .nav-toggle span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .nav {
+    display: flex;
+    position: fixed;
+    top: var(--bar-h);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-3) var(--gutter) var(--space-5);
+    background: var(--canvas);
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 32px -20px rgba(46, 23, 15, .35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), visibility 0s linear var(--dur-fast);
+  }
+  .bar.is-night .nav { background: var(--night); color: var(--night-ink); border-bottom-color: var(--night-line); }
+  .bar.is-open .nav { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .nav a { height: 44px; padding: 0 var(--space-3); font-size: 16px; opacity: .85; }
+  .nav a.is-on::after { left: 0; right: auto; top: 12px; bottom: 12px; width: 2px; height: auto; }
+
+  /* the figure in two readable halves, one above the other */
+  .workflow { padding: var(--space-4); gap: var(--space-4); }
+  .workflow .wf-full { display: none; }
+  .workflow .wf-part { display: block; }
+  .workflow .wf-part + .wf-part { border-top: 1px solid var(--line); padding-top: var(--space-4); }
 }
