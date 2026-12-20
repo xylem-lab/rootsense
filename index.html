@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/site.css?v=25">
+<link rel="stylesheet" href="css/site.css?v=26">
 </head>
 <body>
 
@@ -42,33 +42,12 @@
 
   <!-- 1. hero ------------------------------------------------------------ -->
   <section class="hero" id="top">
-    <div class="wrap hero-inner">
-      <p class="kicker intro" style="--d:0">In situ soil moisture, East Africa</p>
-      <h1 class="cover intro" style="--d:1">The ground truth<br>under Africa’s farms.</h1>
-      <div class="hero-row">
-        <div class="hero-body">
-        <p class="lede intro" style="--d:2">RootSense is a network of soil moisture stations on working farms in Kenya, Tanzania and Uganda. Each probe reads the top 5 cm of soil every five minutes, so the soil moisture that satellites report can be checked against the ground.</p>
-        <dl class="facts intro" style="--d:3">
-          <div><dt>Countries</dt><dd class="dd-flags">3<span class="flags" role="img" aria-label="Kenya, Tanzania and Uganda"><img src="img/flag-ke.png" alt="" width="96" height="96"><img src="img/flag-tz.png" alt="" width="96" height="96"><img src="img/flag-ug.png" alt="" width="96" height="96"></span></dd></div>
-          <div><dt>Stations</dt><dd data-count="9">9</dd></div>
-          <div><dt>Readings so far</dt><dd data-count-key="readings">765,448</dd></div>
-          <div><dt>Recording since</dt><dd>Jul 2025</dd></div>
-        </dl>
-        </div>
-        <div class="hero-photos intro" style="--d:3" aria-label="RootSense stations in the field">
-          <figure class="hp" style="--r:-7deg"><img src="img/field-uga-install.jpg" alt="A farmer and the field team fit the wireless node in its cage on a station mast in Moroto, Uganda" width="480" height="600"><figcaption><img class="hp-flag" src="img/flag-ug.png" alt="" width="96" height="96">Installing, Uganda</figcaption></figure>
-          <figure class="hp" style="--r:1deg"><img src="img/field-tzn-station.jpg" alt="A finished station in Morogoro, Tanzania: a white mast with a small solar powered node" width="480" height="600"><figcaption><img class="hp-flag" src="img/flag-tz.png" alt="" width="96" height="96">A station, Tanzania</figcaption></figure>
-          <figure class="hp" style="--r:8deg"><img src="img/field-tzn-maize.jpg" alt="A station standing in dry maize after the crop grew up around it, Tanzania" width="480" height="600"><figcaption><img class="hp-flag" src="img/flag-tz.png" alt="" width="96" height="96">After harvest, Tanzania</figcaption></figure>
-        </div>
-      </div>
+    <canvas class="hero3d hx" id="hero3d" style="--i:2" aria-label="A 200 m field in Kenya in 3D, with its trees, its soil, the three RootSense stations and their logger, turning slowly"></canvas>
+    <div class="hero-inner">
+      <div class="hsay hsay-l hx" style="--i:0"><h1>The ground<br>truth under<br>Africa’s farms.</h1></div>
+      <div class="hsay hsay-r hx" style="--i:1"><p>Nine stations on working farms in Kenya, Tanzania and Uganda, reading the soil 5 cm down, so satellites can be checked against the ground.</p></div>
     </div>
-    <figure class="trace" aria-label="Daily soil moisture at the Kenya site, July 2025 to June 2026">
-      <svg id="hero-trace" preserveAspectRatio="none"></svg>
-      <figcaption class="wrap trace-cap">
-        <span><i class="swatch"></i>Soil moisture at the Kenya site, daily, Jul 2025 to Jun 2026</span>
-        <span class="scroll-cue">Scroll to go down to the probe</span>
-      </figcaption>
-    </figure>
+    <p class="hnote hx" style="--i:3">* 200 m of a Kenyan farm, its trees,<br>stations and logger. SMAP model: NASA/JPL-Caltech</p>
   </section>
 
   <!-- 2. the descent: four scales, one pixel ----------------------------- -->
@@ -349,10 +328,12 @@
 <script src="js/vendor/lenis.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/scroll.js"></script>
-<script src="js/motion.js"></script>
-<script src="js/stack.js?v=25"></script>
+<script src="js/motion.js?v=26"></script>
+<script src="js/stack.js?v=26"></script>
 <script src="js/dust.js"></script>
+<script src="js/field-data.js"></script>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
+<script type="module" src="js/hero3d.js?v=10"></script>
 <script src="js/network.js"></script>
 </body>
 </html>

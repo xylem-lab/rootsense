@@ -30,6 +30,7 @@
   var hero = document.querySelector('.hero-inner');
   var descent = document.getElementById('descent');
   var statement = document.querySelector('.statement');
+  var heroSec = document.querySelector('.hero');
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function smooth(v) { return v * v * (3 - 2 * v); }
@@ -83,7 +84,7 @@
 
     /* the bar goes dark over the night sections */
     var night = false;
-    [descent, statement].forEach(function (s) {
+    [heroSec, descent, statement].forEach(function (s) {
       var r = s.getBoundingClientRect();
       if (r.top <= 28 && r.bottom > 28) night = true;
     });

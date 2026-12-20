@@ -1409,3 +1409,89 @@ svg { display: block; }
   .workflow .wf-part { display: block; }
   .workflow .wf-part + .wf-part { border-top: 1px solid var(--line); padding-top: var(--space-4); }
 }
+
+/* ---------- 1. hero, after Oryzo: a dark room, the 3D field in the middle
+   (js/hero3d.js), the title on the left and one sentence on the right ---------- */
+.hero {
+  min-height: 0;
+  height: 100vh;
+  height: 100svh;
+  padding: 0;
+  display: block;
+  color: #F3E9DC;
+  background:
+    radial-gradient(60% 70% at 0% 100%, rgba(150, 82, 40, .42), transparent 70%),
+    radial-gradient(50% 60% at 50% 45%, rgba(92, 58, 36, .35), transparent 70%),
+    linear-gradient(180deg, #1C1612 0%, #171210 100%);
+}
+.hero::before { display: none; }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .16;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero3d { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
+.hero .hero-inner { position: absolute; inset: 0; z-index: 2; display: block; gap: 0; pointer-events: none; }
+.hsay { position: absolute; top: 50%; transform: translateY(-50%); }
+.hsay-l { left: 8%; }
+.hsay-r { right: 8%; max-width: 210px; }
+.hsay h1 {
+  font-family: var(--font-ui);
+  font-size: clamp(22px, 2.1vw, 34px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.hsay-r p { font-size: clamp(14px, 1.15vw, 16px); font-weight: 500; line-height: 1.38; letter-spacing: -0.005em; }
+.hnote {
+  position: absolute;
+  right: 48px;
+  bottom: 36px;
+  z-index: 2;
+  padding-top: 8px;
+  border-top: 1px dotted rgba(243, 233, 220, .45);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .04em;
+  text-align: right;
+  text-transform: uppercase;
+  opacity: .8;
+}
+.tag3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  margin-top: -6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(26, 20, 16, .78);
+  border: 1px solid rgba(243, 233, 220, .22);
+  color: #F3E9DC;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tag3d.is-logger { background: #B3122A; border-color: transparent; }
+.hx { opacity: 0; animation: hx-in 1.2s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i) * 140ms + 150ms); }
+.hsay.hx { animation-name: hx-rise; }
+@keyframes hx-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hx-rise { from { opacity: 0; transform: translateY(calc(-50% + 14px)); } to { opacity: 1; transform: translateY(-50%); } }
+@media (max-width: 760px) {
+  .hsay { transform: none; }
+  .hsay-l { left: 20px; right: 20px; top: calc(var(--bar-h) + 6%); }
+  .hsay-r { left: 20px; right: 20px; top: auto; bottom: 14%; max-width: none; }
+  .hsay.hx { animation-name: hx-in; }
+  .hnote { right: 20px; bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx { animation: none; opacity: 1; }
+}

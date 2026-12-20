@@ -288,6 +288,13 @@
   function load3d() {
     if (loaded3d) return;
     loaded3d = true;
+    if (window.RS_FIELD) {   /* the hero already loaded the field data */
+      var m0 = document.createElement('script');
+      m0.type = 'module';
+      m0.src = 'js/field3d.js?v=8';
+      document.body.appendChild(m0);
+      return;
+    }
     var d = document.createElement('script');
     d.src = 'js/field-data.js';
     d.onload = function () {
