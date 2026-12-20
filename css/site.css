@@ -1207,3 +1207,34 @@ svg { display: block; }
 .brand-foot .brand-name { border-left-color: rgba(241, 238, 234, .24); }
 .foot-org { display: inline-flex; align-items: center; gap: var(--space-3); }
 .foot-org img { display: block; height: 28px; width: auto; }
+
+/* ---------- the scale, written large behind the blocks ----------
+   3 km is small and light; each step down is bigger and heavier, until
+   5 cm fills the stage in solid black weight. It sits behind the stack. */
+.scale-word {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.scale-word span {
+  --on: 0;
+  position: absolute;
+  left: 64%;
+  top: 52%;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--night-ink);
+  opacity: calc(var(--on) * var(--a));
+  transform: translate(-50%, -50%) scale(calc(.9 + var(--on) * .1));
+}
+.scale-word span[style*="--s:0"] { --a: .07; font-size: clamp(64px, 9vw, 150px);  font-weight: 300; }
+.scale-word span[style*="--s:1"] { --a: .09; font-size: clamp(96px, 14vw, 240px); font-weight: 500; }
+.scale-word span[style*="--s:2"] { --a: .11; font-size: clamp(120px, 19vw, 330px); font-weight: 800; }
+.scale-word span[style*="--s:3"] { --a: .14; font-size: clamp(150px, 26vw, 460px); font-weight: 900; }
+@media (max-width: 900px) {
+  .scale-word span { left: 50%; top: 66%; }
+}

@@ -20,6 +20,7 @@
   var probeCard = document.getElementById('probe-card');
   var rulerDot = document.getElementById('ruler-dot');
   var copy = section.querySelector('.descent-copy');
+  var words = Array.prototype.slice.call(section.querySelectorAll('.scale-word span'));
   var scene = section.querySelector('.scene');
   var NS = 'http://www.w3.org/2000/svg';
 
@@ -255,6 +256,12 @@
     window.RS_DEPTH = P / 3;
     if (probeCard) probeCard.style.setProperty('--pc', smooth(clamp((P - 2.55) / 0.4, 0, 1)).toFixed(3));
     if (copy) copy.style.opacity = (1 - fa).toFixed(3);
+    /* the scale written large behind the block: one word at a time, each
+       bigger and heavier than the last, gone when the field opens up */
+    for (var wi = 0; wi < words.length; wi++) {
+      var near = clamp(1 - Math.abs(P - wi) * 1.6, 0, 1);
+      words[wi].style.setProperty('--on', (smooth(near) * (1 - fa)).toFixed(3));
+    }
     if (scene) {
       var so = 1 - smooth(clamp((F - 0.12) / 0.25, 0, 1));
       scene.style.opacity = so.toFixed(3);
