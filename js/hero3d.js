@@ -589,7 +589,8 @@ function start() {
       /* in, it turns a third of a turn as it drops into place; out, it
          turns on the same way as it rises off */
       lv.g.position.y = y + past * EXT * 0.45;
-      lv.g.rotation.y = (1 - e) * -2 * Math.PI / 3 + past * 2 * Math.PI / 3;
+      /* both ways the front of the block sweeps from right to left */
+      lv.g.rotation.y = (1 - e) * 2 * Math.PI / 3 - past * 2 * Math.PI / 3;
     });
     if (T !== lastT) { renderer.shadowMap.needsUpdate = true; lastT = T; }
     const ti = Math.min(1, Math.floor(T)), tf = T - ti;
