@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/site.css?v=16">
+<link rel="stylesheet" href="css/site.css?v=17">
 </head>
 <body>
 
@@ -43,13 +43,22 @@
     <div class="wrap hero-inner">
       <p class="kicker intro" style="--d:0">In situ soil moisture, East Africa</p>
       <h1 class="cover intro" style="--d:1">The ground truth<br>under Africa’s farms.</h1>
-      <p class="lede intro" style="--d:2">RootSense is a network of soil moisture stations on working farms in Kenya, Tanzania and Uganda. Each probe reads the top 5 cm of soil every five minutes, so the soil moisture that satellites report can be checked against the ground.</p>
-      <dl class="facts intro" style="--d:3">
-        <div><dt>Countries</dt><dd data-count="3">3</dd></div>
-        <div><dt>Stations</dt><dd data-count="9">9</dd></div>
-        <div><dt>Readings so far</dt><dd data-count-key="readings">765,448</dd></div>
-        <div><dt>Recording since</dt><dd>Jul 2025</dd></div>
-      </dl>
+      <div class="hero-row">
+        <div class="hero-body">
+        <p class="lede intro" style="--d:2">RootSense is a network of soil moisture stations on working farms in Kenya, Tanzania and Uganda. Each probe reads the top 5 cm of soil every five minutes, so the soil moisture that satellites report can be checked against the ground.</p>
+        <dl class="facts intro" style="--d:3">
+          <div><dt>Countries</dt><dd class="dd-flags">3<span class="flags" role="img" aria-label="Kenya, Tanzania and Uganda"><img src="img/flag-ke.png" alt="" width="96" height="96"><img src="img/flag-tz.png" alt="" width="96" height="96"><img src="img/flag-ug.png" alt="" width="96" height="96"></span></dd></div>
+          <div><dt>Stations</dt><dd data-count="9">9</dd></div>
+          <div><dt>Readings so far</dt><dd data-count-key="readings">765,448</dd></div>
+          <div><dt>Recording since</dt><dd>Jul 2025</dd></div>
+        </dl>
+        </div>
+        <div class="hero-photos intro" style="--d:3" aria-label="Farms in the three countries">
+          <figure class="hp" style="--r:-7deg"><img src="img/hero-kenya.jpg" alt="A tea farm in Kenya" width="480" height="600"><figcaption><img class="hp-flag" src="img/flag-ke.png" alt="" width="96" height="96">Kenya</figcaption></figure>
+          <figure class="hp" style="--r:1deg"><img src="img/hero-tanzania.jpg" alt="A rice farmer in his field in Tanzania" width="480" height="600"><figcaption><img class="hp-flag" src="img/flag-tz.png" alt="" width="96" height="96">Tanzania</figcaption></figure>
+          <figure class="hp" style="--r:8deg"><img src="img/hero-uganda.jpg" alt="Two women hoeing a field in Uganda" width="480" height="600"><figcaption><img class="hp-flag" src="img/flag-ug.png" alt="" width="96" height="96">Uganda</figcaption></figure>
+        </div>
+      </div>
     </div>
     <figure class="trace" aria-label="Daily soil moisture at the Kenya site, July 2025 to June 2026">
       <svg id="hero-trace" preserveAspectRatio="none"></svg>
@@ -199,22 +208,22 @@
       </header>
       <div class="cards">
         <article class="card" data-m="rise" style="--d:0">
-          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14l6-6 4 4-6 6z" /><path d="M14 4l6 6" /><path d="M12 6l6 6" /><path d="M5 19c1-2 3-3 5-3" /></svg>
+          <img class="card-photo" src="img/card-satellite.jpg" alt="" width="800" height="520" loading="lazy">
           <h3>Satellite missions</h3>
           <p>SMAP, Sentinel-1 and NISAR need ground stations to calibrate and validate their soil moisture. Africa has had almost none.</p>
         </article>
         <article class="card" data-m="rise" style="--d:1">
-          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+          <img class="card-photo" src="img/card-insurance.jpg" alt="" width="800" height="520" loading="lazy">
           <h3>Crop insurance</h3>
           <p>Index insurance pays farmers when a satellite index says a season failed. Ground records show when that index is wrong.</p>
         </article>
         <article class="card" data-m="rise" style="--d:2">
-          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9" /><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5z" /><path d="M12 11c3 0 5-2 5-5-3 0-5 2-5 5z" /><path d="M8 21h8" /></svg>
+          <img class="card-photo" src="img/card-food.jpg" alt="" width="800" height="520" loading="lazy">
           <h3>Food security</h3>
           <p>Early warning from FAO and national agencies watches soil moisture for drought. A checked signal means earlier, surer warnings.</p>
         </article>
         <article class="card" data-m="rise" style="--d:3">
-          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" /><path d="M3 20h18" /></svg>
+          <img class="card-photo" src="img/card-finance.jpg" alt="" width="800" height="520" loading="lazy">
           <h3>Development finance</h3>
           <p>Programmes at the World Bank and others plan water and farm investments from satellite data. RootSense gives them a measured baseline.</p>
         </article>
@@ -313,13 +322,22 @@
     <span>Figures are daily means of the hourly record. View only.</span>
     <span class="foot-org"><img src="img/xylem-logo-white.png" alt="The Xylem Lab" width="425" height="96"><span>University of Maryland, 2026</span></span>
   </div>
+  <p class="wrap foot-credits">Photos from Wikimedia Commons:
+    <a href="https://commons.wikimedia.org/wiki/File:Tea_Farm_in_Kenya.jpg">Kenya tea farm</a>, SeanTwice, CC0;
+    <a href="https://commons.wikimedia.org/wiki/File:Tanzanian_Rice_Farmer.JPG">Tanzanian rice farmer</a>, FelicityFeinman, CC BY-SA 4.0;
+    <a href="https://commons.wikimedia.org/wiki/File:Traditional_farming_practices_in_a_tropical_Ugandan_field.jpg">Ugandan field</a>, Ezekiel Joviah, CC BY-SA 4.0;
+    <a href="https://commons.wikimedia.org/wiki/File:SMAP_(Soil_Moisture_Active_Passive)_satellite.jpg">SMAP</a>, NASA, public domain;
+    <a href="https://commons.wikimedia.org/wiki/File:A_farmer_in_Igunga,_Tanzania.jpg">Farmer in Igunga</a>, Michaelgoima, CC BY-SA 4.0;
+    <a href="https://commons.wikimedia.org/wiki/File:Distributing_maize_to_drought_affected_communities_(10692862505).jpg">Maize distribution</a>, DFAT, CC BY 2.0;
+    <a href="https://commons.wikimedia.org/wiki/File:Ploughing_ahead_in_business_(10692696565).jpg">Ploughing ahead in business</a>, Ed Hawkesworth/DFID, CC BY 2.0;
+    flags public domain. Satellite views: Esri World Imagery.</p>
 </footer>
 
 <script src="js/vendor/lenis.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/scroll.js"></script>
 <script src="js/motion.js"></script>
-<script src="js/stack.js?v=16"></script>
+<script src="js/stack.js?v=17"></script>
 <script src="js/dust.js"></script>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <script src="js/network.js"></script>

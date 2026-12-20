@@ -633,7 +633,8 @@ svg { display: block; }
   top: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  align-items: flex-start;
+  gap: var(--space-5);
   padding-left: var(--space-4);
   border-left: 1px solid var(--night-line);
   font-size: var(--text-sm);
@@ -641,6 +642,19 @@ svg { display: block; }
   color: var(--night-ink-3);
   font-variant-numeric: tabular-nums;
 }
+/* each scale down is written bigger and heavier than the one above it,
+   and the one you are on lights up */
+.ruler span {
+  --on: 0;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--night-ink) calc(40% + var(--on) * 60%), transparent);
+  transition: color var(--dur) var(--ease);
+}
+.ruler span[style*="--i:0"] { font-size: 14px; font-weight: 400; }
+.ruler span[style*="--i:1"] { font-size: 19px; font-weight: 500; }
+.ruler span[style*="--i:2"] { font-size: 26px; font-weight: 600; }
+.ruler span[style*="--i:3"] { font-size: 38px; font-weight: 800; }
 .ruler-dot {
   position: absolute;
   left: -4px;
@@ -931,15 +945,14 @@ svg { display: block; }
 .card-icon {
   width: 28px;
   height: 28px;
-  margin-bottom: auto;
   fill: none;
   stroke: var(--origin);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.card h3 { padding-top: var(--space-10); font-size: var(--text-lg); line-height: var(--lead-md); font-weight: 600; }
-.card p { font-size: var(--text-md); line-height: 20px; color: var(--ink-2); }
+.card h3 { position: relative; margin-top: auto; padding-top: var(--space-10); font-size: var(--text-lg); line-height: var(--lead-md); font-weight: 600; }
+.card p { position: relative; font-size: var(--text-md); line-height: 20px; color: var(--ink-2); }
 
 /* ---------- 6. next ---------- */
 .road {
@@ -1237,4 +1250,91 @@ svg { display: block; }
 .scale-word span[style*="--s:3"] { --a: .14; font-size: clamp(150px, 26vw, 460px); font-weight: 900; }
 @media (max-width: 900px) {
   .scale-word span { left: 50%; top: 66%; }
+}
+
+/* ---------- photos on the impact cards: the top of the card is a photo
+   that fades into the card colour by halfway down, so the text below sits
+   on plain paper ---------- */
+.card { min-height: 340px; }
+.card-photo {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 68%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, rgba(0, 0, 0, .55) 58%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 30%, rgba(0, 0, 0, .55) 58%, transparent 100%);
+  filter: saturate(.9);
+  transform: scale(calc(1.06 - var(--k, 1) * .06));
+  transition: transform var(--dur-slow) var(--ease);
+}
+.card:hover .card-photo { transform: scale(1.04); }
+
+/* ---------- hero: lede and facts beside three farms, one per country ---------- */
+.hero-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: var(--space-12);
+  align-items: center;
+}
+.hero-body { display: flex; flex-direction: column; gap: var(--space-8); }
+.hero-photos {
+  position: relative;
+  height: 300px;
+}
+.hp {
+  position: absolute;
+  top: 0;
+  width: 168px;
+  border-radius: var(--radius-surface);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(46, 23, 15, .08), 0 12px 28px -10px rgba(46, 23, 15, .35);
+  transform: rotate(var(--r));
+  transition: transform var(--dur-slow) var(--ease);
+}
+.hp:nth-child(1) { left: 0; top: 24px; }
+.hp:nth-child(2) { left: 116px; z-index: 1; }
+.hp:nth-child(3) { left: 232px; top: 30px; }
+.hp:hover { transform: rotate(0deg) translateY(-6px); z-index: 2; }
+.hp > img { display: block; width: 100%; height: 210px; object-fit: cover; }
+.hp figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--lead-sm);
+  font-weight: 500;
+  color: var(--ink);
+}
+.hp-flag { width: 18px; height: 18px; border-radius: var(--radius-full); box-shadow: 0 0 0 1px rgba(46, 23, 15, .12); }
+
+/* the three flags as an avatar stack beside the country count: each circle
+   overlaps the last, with a ring of paper between them */
+.dd-flags { display: flex; align-items: center; gap: var(--space-3); }
+.flags { display: inline-flex; }
+.flags img {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 2.5px var(--canvas);
+}
+.flags img + img { margin-left: -8px; }
+
+.foot-credits {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-8);
+  font-size: var(--text-sm);
+  line-height: var(--lead-sm);
+  color: var(--night-ink-3);
+}
+.foot-credits a { color: var(--night-ink-2); text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 1080px) {
+  .hero-row { grid-template-columns: 1fr; }
+  .hero-photos { height: 280px; max-width: 400px; }
+}
+@media (max-width: 600px) {
+  .hero-photos { height: 230px; transform-origin: 0 0; scale: .78; }
 }

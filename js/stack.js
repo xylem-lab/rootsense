@@ -19,6 +19,7 @@
   var steps = Array.prototype.slice.call(section.querySelectorAll('.step'));
   var probeCard = document.getElementById('probe-card');
   var rulerDot = document.getElementById('ruler-dot');
+  var rulerLabels = section.querySelectorAll('.ruler span');
   var copy = section.querySelector('.descent-copy');
   var words = Array.prototype.slice.call(section.querySelectorAll('.scale-word span'));
   var scene = section.querySelector('.scene');
@@ -270,7 +271,14 @@
     if (P4 > 1.8) load3d();
     window.RS_F = F;
     if (window.RS_onField) window.RS_onField(F);
-    if (rulerDot) rulerDot.style.transform = 'translateY(' + (P * 40 + 4).toFixed(1) + 'px)';
+    if (rulerDot && rulerLabels.length === 4) {
+      /* the dot runs between the centres of the labels, which are not evenly
+         spaced now that each one is bigger than the last */
+      var rl = rulerLabels, ri = Math.min(2, Math.floor(P)), rf = P - ri;
+      var c0 = rl[ri].offsetTop + rl[ri].offsetHeight / 2, c1 = rl[ri + 1].offsetTop + rl[ri + 1].offsetHeight / 2;
+      rulerDot.style.transform = 'translateY(' + (c0 + (c1 - c0) * rf - 3.5).toFixed(1) + 'px)';
+      for (var ru = 0; ru < 4; ru++) rl[ru].style.setProperty('--on', smooth(clamp(1 - Math.abs(P - ru) * 1.6, 0, 1)).toFixed(3));
+    }
   }
 
   /* the 3D field (three.js, ~750 KB) loads only once you are two plates
