@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RootSense: soil moisture ground truth for East Africa</title>
+<meta name="description" content="RootSense is a network of in situ soil moisture stations on farms in Kenya, Tanzania and Uganda, built to check satellite soil moisture against the ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css?v=10">
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="RootSense, back to top">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 9h18" /><path d="M6 13h12" /><path d="M9 17h6" />
+      <path d="M12 3v18" class="brand-root" />
+    </svg>
+    <span>RootSense</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#descent">Scales</a>
+    <a href="#network">Network</a>
+    <a href="#impact">Impact</a>
+    <a href="#next">Next</a>
+    <a href="#paper">Paper</a>
+  </nav>
+  <span class="bar-org">Xylem Lab, University of Maryland</span>
+</header>
+
+<main>
+
+  <!-- 1. hero ------------------------------------------------------------ -->
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      <p class="kicker intro" style="--d:0">In situ soil moisture, East Africa</p>
+      <h1 class="cover intro" style="--d:1">The ground truth<br>under Africa’s farms.</h1>
+      <p class="lede intro" style="--d:2">RootSense is a network of soil moisture stations on working farms in Kenya, Tanzania and Uganda. Each probe reads the top 5 cm of soil every five minutes, so the soil moisture that satellites report can be checked against the ground.</p>
+      <dl class="facts intro" style="--d:3">
+        <div><dt>Countries</dt><dd data-count="3">3</dd></div>
+        <div><dt>Stations</dt><dd data-count="9">9</dd></div>
+        <div><dt>Readings so far</dt><dd data-count-key="readings">765,448</dd></div>
+        <div><dt>Recording since</dt><dd>Jul 2025</dd></div>
+      </dl>
+    </div>
+    <figure class="trace" aria-label="Daily soil moisture at the Kenya site, July 2025 to June 2026">
+      <svg id="hero-trace" preserveAspectRatio="none"></svg>
+      <figcaption class="wrap trace-cap">
+        <span><i class="swatch"></i>Soil moisture at the Kenya site, daily, Jul 2025 to Jun 2026</span>
+        <span class="scroll-cue">Scroll to go down to the probe</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 2. the descent: four scales, one pixel ----------------------------- -->
+  <section class="descent" id="descent" aria-label="From the satellite pixel to the probe">
+    <div class="descent-stage">
+      <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+      <canvas class="field3d" id="field3d" aria-label="The 200 m field in 3D. Drag to turn it."></canvas>
+      <div class="field3d-ui" id="field3d-ui">
+        <div class="field3d-copy">
+          <p class="kicker"><span class="num">05</span>The field, in the round</p>
+          <p class="field3d-lede">The same 200 m, rebuilt from the satellite image: every tree crown it shows, the grass between them and the three stations.</p>
+        </div>
+        <div class="field3d-tools">
+          <span class="field3d-hint">Drag to turn the field. Pinch to zoom.</span>
+          <button type="button" class="field3d-btn" data-grab aria-pressed="false">Turn the field</button>
+          <button type="button" class="field3d-btn icon" data-zoom="out" aria-label="Zoom out">&minus;</button>
+          <button type="button" class="field3d-btn icon" data-zoom="in" aria-label="Zoom in">+</button>
+          <button type="button" class="field3d-btn" data-reset>Reset view</button>
+        </div>
+      </div>
+      <div class="wrap descent-grid">
+        <div class="descent-copy">
+          <p class="kicker"><span class="num">01</span>From orbit to root</p>
+          <h2 class="h2">One satellite pixel,<br>four scales down.</h2>
+          <ol class="steps">
+            <li class="step" data-step="0">
+              <span class="step-scale">3 km</span>
+              <h3>SMAP and Sentinel-1</h3>
+              <p>Satellite soil moisture arrives as one value per 3 km cell. That is 900 hectares of farms, roads and bush, reported as a single number.</p>
+            </li>
+            <li class="step" data-step="1">
+              <span class="step-scale">1 km</span>
+              <h3>The nested 1 km cells</h3>
+              <p>The finer product splits each cell into nine. Better, and still far larger than a smallholder field.</p>
+            </li>
+            <li class="step" data-step="2">
+              <span class="step-scale">200 m</span>
+              <h3>The 200 m cell, NISAR’s scale</h3>
+              <p>Each site keeps three stations about 200 m apart, inside one 1 km cell. This is the grid NISAR will map, so the stations can grade it directly.</p>
+            </li>
+            <li class="step" data-step="3">
+              <span class="step-scale">5 cm</span>
+              <h3>The probe</h3>
+              <p>An RXW-T11 probe lies flat 5 cm down and reads water content and temperature every five minutes. The logger sends the record to the cloud every hour.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="scene" aria-hidden="true">
+          <div class="stack" id="stack"></div>
+          <div class="probe-card" id="probe-card">
+            <svg viewBox="0 0 240 132">
+              <rect class="pc-air" x="0" y="0" width="240" height="40" />
+              <rect class="pc-soil" x="0" y="40" width="240" height="92" />
+              <path class="pc-ground" d="M0 40 H240" />
+              <path class="pc-dim" d="M196 40 V66" />
+              <path class="pc-dim" d="M190 40 H202 M190 66 H202" />
+              <text class="pc-dimtext" x="208" y="57">5 cm</text>
+              <rect class="pc-probe" x="44" y="62" width="120" height="8" rx="2" />
+              <path class="pc-cable" d="M48 66 C 30 66, 30 40, 30 22" />
+              <text class="pc-label" x="44" y="88">RXW-T11, lying flat</text>
+              <text class="pc-label pc-muted" x="44" y="104">water content and temperature</text>
+              <text class="pc-label pc-muted" x="44" y="120">every 5 min, uploaded hourly</text>
+            </svg>
+          </div>
+          <p class="credit">Kenya site. Imagery: Esri World Imagery.</p>
+          <div class="ruler" aria-hidden="true">
+            <span style="--i:0">3 km</span><span style="--i:1">1 km</span><span style="--i:2">200 m</span><span style="--i:3">5 cm</span>
+            <i class="ruler-dot" id="ruler-dot"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. statement ------------------------------------------------------- -->
+  <section class="statement" aria-label="Why RootSense exists">
+    <div class="wrap">
+      <p class="kicker"><span class="num">02</span>Why it exists</p>
+      <p class="statement-text" data-m="words">A satellite gives one number for 900 hectares. RootSense checks that number from 5 cm down, on the farms it is meant to describe.</p>
+      <p class="statement-note" data-m="rise">It is the only in situ network in Africa built for checking satellite soil moisture products.</p>
+    </div>
+  </section>
+
+  <!-- 4. the network, day by day ---------------------------------------- -->
+  <section class="network" id="network">
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="kicker" data-m="rise"><span class="num">03</span>The network</p>
+          <h2 class="h2" data-m="words">Three sites, three stations each.</h2>
+        </div>
+        <p class="section-sub" data-m="rise">Move the date to see every station on that day. The figures are daily means of the hourly record. A gap is a day the logger sent too little to count.</p>
+      </header>
+
+      <div class="net-grid">
+        <div class="net-map" data-m="rise">
+          <div class="map-card">
+            <svg id="map" role="img" aria-label="Map of Africa with the RootSense sites"></svg>
+            <ul class="map-legend">
+              <li><i class="lg-live"></i>Recording</li>
+              <li><i class="lg-plan"></i>Planned</li>
+            </ul>
+          </div>
+          <div class="timebar">
+            <div class="timebar-top">
+              <button class="btn" id="play" type="button" aria-pressed="false">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M5 3.5v9l7-4.5z" /><path class="i-pause" d="M5 3.5h2v9H5zM9 3.5h2v9H9z" /></svg>
+                <span>Play the year</span>
+              </button>
+              <output class="date" id="date-out">-</output>
+            </div>
+            <input class="range" id="day" type="range" min="0" max="352" step="1" value="240" aria-label="Day">
+            <div class="ticks" id="ticks"></div>
+            <div class="ramp">
+              <span>Drier</span><i></i><span>Wetter</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="net-sites" id="sites"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. impact ---------------------------------------------------------- -->
+  <section class="impact" id="impact">
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="kicker" data-m="rise"><span class="num">04</span>Why it matters</p>
+          <h2 class="h2" data-m="words">Who needs the ground truth.</h2>
+        </div>
+        <p class="section-sub" data-m="rise">Satellite soil moisture feeds decisions about food, money and water across the region. Every one of them is only as good as the check against the ground.</p>
+      </header>
+      <div class="cards">
+        <article class="card" data-m="rise" style="--d:0">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14l6-6 4 4-6 6z" /><path d="M14 4l6 6" /><path d="M12 6l6 6" /><path d="M5 19c1-2 3-3 5-3" /></svg>
+          <h3>Satellite missions</h3>
+          <p>SMAP, Sentinel-1 and NISAR need ground stations to calibrate and validate their soil moisture. Africa has had almost none.</p>
+        </article>
+        <article class="card" data-m="rise" style="--d:1">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>
+          <h3>Crop insurance</h3>
+          <p>Index insurance pays farmers when a satellite index says a season failed. Ground records show when that index is wrong.</p>
+        </article>
+        <article class="card" data-m="rise" style="--d:2">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9" /><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5z" /><path d="M12 11c3 0 5-2 5-5-3 0-5 2-5 5z" /><path d="M8 21h8" /></svg>
+          <h3>Food security</h3>
+          <p>Early warning from FAO and national agencies watches soil moisture for drought. A checked signal means earlier, surer warnings.</p>
+        </article>
+        <article class="card" data-m="rise" style="--d:3">
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" /><path d="M3 20h18" /></svg>
+          <h3>Development finance</h3>
+          <p>Programmes at the World Bank and others plan water and farm investments from satellite data. RootSense gives them a measured baseline.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. what's next ------------------------------------------------------ -->
+  <section class="next" id="next">
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="kicker" data-m="rise"><span class="num">05</span>What’s next</p>
+          <h2 class="h2" data-m="words">From three countries to a continent.</h2>
+        </div>
+      </header>
+      <ol class="road" id="road">
+        <li class="road-item is-done" data-m="rise" style="--d:0">
+          <span class="road-when">Jul 2025</span>
+          <h3>Three sites recording</h3>
+          <p>Kenya, Tanzania and Uganda, three stations each, on working farms.</p>
+        </li>
+        <li class="road-item is-now" data-m="rise" style="--d:1">
+          <span class="road-when">Dec 2026</span>
+          <h3>Data paper and Nigeria</h3>
+          <p>The data descriptor goes to Scientific Data. Sensors for Nigeria ship.</p>
+        </li>
+        <li class="road-item" data-m="rise" style="--d:2">
+          <span class="road-when">2027</span>
+          <h3>Zambia and more Tanzania</h3>
+          <p>New installs widen the range of soils, crops and rainfall seasons.</p>
+        </li>
+        <li class="road-item" data-m="rise" style="--d:3">
+          <span class="road-when">Next</span>
+          <h3>NISAR at 200 m</h3>
+          <p>Grade NISAR soil moisture cell by cell against the stations inside it.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 7. paper, data, people -------------------------------------------- -->
+  <section class="paper" id="paper">
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="kicker" data-m="rise"><span class="num">06</span>Paper and data</p>
+          <h2 class="h2" data-m="words">Open, and cited.</h2>
+        </div>
+      </header>
+      <div class="paper-grid">
+        <article class="paper-card" data-m="rise">
+          <span class="tag">Data descriptor</span>
+          <h3>The RootSense in situ soil moisture record</h3>
+          <p>Submitted to <em>Scientific Data</em>, December 2026. Adebowale Adebayo and co-authors, University of Maryland.</p>
+          <dl class="paper-meta">
+            <div><dt>Record</dt><dd>5 min, also as hourly means</dd></div>
+            <div><dt>Depth</dt><dd>5 cm, probe horizontal</dd></div>
+            <div><dt>Grid</dt><dd>EASE-Grid 2.0 at 3 km, 1 km and 200 m</dd></div>
+            <div><dt>Licence</dt><dd>CC BY 4.0, on Zenodo</dd></div>
+          </dl>
+          <p class="fine">This page shows the data and does not serve it. To use the record, get it from Zenodo and cite the paper. The link goes live with publication.</p>
+        </article>
+        <div class="photos" data-m="rise" style="--d:1">
+          <figure class="photo"><div class="photo-fill f1"></div><figcaption>Station, Kenya site</figcaption></figure>
+          <figure class="photo"><div class="photo-fill f2"></div><figcaption>Logger and probe, Tanzania site</figcaption></figure>
+          <figure class="photo"><div class="photo-fill f3"></div><figcaption>Farm, Uganda site</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="people" data-m="rise">
+        <div>
+          <span class="people-label">Lead</span>
+          <span class="people-name">Adebowale Adebayo</span>
+        </div>
+        <div>
+          <span class="people-label">Lab</span>
+          <span class="people-name">Xylem Lab, Catherine Nakalembe</span>
+        </div>
+        <div>
+          <span class="people-label">Main partner</span>
+          <span class="people-name">University of Maryland</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span class="brand brand-foot">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18" /><path d="M6 13h12" /><path d="M9 17h6" /><path d="M12 3v18" class="brand-root" /></svg>
+      RootSense
+    </span>
+    <span>Figures are daily means of the hourly record. View only.</span>
+    <span>Xylem Lab, University of Maryland, 2026</span>
+  </div>
+</footer>
+
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/scroll.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/stack.js?v=10"></script>
+<script src="js/dust.js"></script>
+<script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
+<script src="js/network.js"></script>
+</body>
+</html>

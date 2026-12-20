@@ -1,0 +1,88 @@
+/* RootSense tokens. The Xylem palette from the EO sector mapping site,
+   trimmed to what this page uses. Spacing sits on a 4px grid; nothing on the
+   page takes a size that is not here. */
+:root {
+  /* paper and ink */
+  --canvas:      #F4F6EA;
+  --surface:     #EDEFE1;
+  --surface-2:   #E6E8D8;
+  --hover:       #E1E4D3;
+  --line:        #D7DAC8;
+  --line-strong: #B7B9A2;
+  --ink:         #2E170F;
+  --ink-2:       #604339;
+  --ink-3:       #736159;
+
+  /* accent: a mark is drawn on the surface, a fill carries white text */
+  --mark:        #ED3B4D;
+  --fill:        #D71427;
+  --link:        #B3122A;
+
+  /* water: the teal ramp the EO maps use for intensity */
+  --origin:      #0E6F86;
+  --carto-1:     #D7E8ED;
+  --carto-2:     #93C3D0;
+  --carto-3:     #4E92A6;
+  --carto-4:     #0E6F86;
+  --carto-5:     #0A4D5E;
+
+  /* the dark band: same ink family, inverted */
+  --night:         #1B1512;
+  --night-2:       #241B18;
+  --night-3:       #2D231E;
+  --night-line:    #3D2F28;
+  --night-line-2:  #503E35;
+  --night-ink:     #F1EEEA;
+  --night-ink-2:   #B1AAA0;
+  --night-ink-3:   #9A9189;
+  --night-mark:    #EF5766;
+  --night-origin:  #5CB4CE;
+
+  /* station colours, used only in the charts */
+  --st-a: #0E6F86;
+  --st-b: #ED3B4D;
+  --st-c: #8A6A1F;
+
+  /* spacing, 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --gap-label: 6px;
+
+  --radius-control: 4px;
+  --radius-surface: 6px;
+  --radius-full: 9999px;
+
+  /* type */
+  --font-ui:   'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-read: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --text-sm: 12px;   --lead-sm: 16px;
+  --text-md: 13px;   --lead-md: 18px;
+  --text-body: 16px; --lead-body: 26px;
+  --text-lg: 18px;   --lead-lg: 28px;
+  --text-h3: 24px;   --lead-h3: 30px;
+  --text-h2: clamp(34px, 3.6vw, 52px);
+  --text-cover: clamp(46px, 6.4vw, 92px);
+
+  --ease: cubic-bezier(.22, .9, .32, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+
+  --page: 1240px;
+  --gutter: var(--space-12);
+  --bar-h: 56px;
+}
+
+@media (max-width: 760px) {
+  :root { --gutter: var(--space-6); --bar-h: 52px; }
+}
