@@ -579,6 +579,8 @@ function start() {
       st.setProperty('--r', R.toFixed(3));
       st.setProperty('--s', S.toFixed(3));
       st.setProperty('--pc', PC.toFixed(3));
+      /* the explore button follows the card in, once the farm has landed */
+      st.setProperty('--eb', sm(0.88, 0.93, p).toFixed(3));
       /* the step you are on, and the dot on the ruler */
       const near = (k) => (1 - sm(0, 1, clamp(Math.abs(T - k) * 1.7, 0, 1))).toFixed(3);
       steps.forEach((el, k) => el.style.setProperty('--f', near(k)));
@@ -650,7 +652,7 @@ function start() {
     renderer.render(scene, camera);
     placeTags([0, 0, R * sm(1.7, 2, T)]);
     placeLead(R * sm(1.8, 2, T) * PC);
-    if (openBtn) openBtn.classList.toggle('is-on', PC > 0.5);
+    if (openBtn) openBtn.classList.toggle('is-on', sm(0.88, 0.93, p) > 0.5);
     if (reduced) { running = false; return; }
     if (visible) requestAnimationFrame(frame); else running = false;
   }
