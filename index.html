@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/site.css?v=26">
+<link rel="stylesheet" href="css/site.css?v=38">
 </head>
 <body>
 
@@ -24,7 +24,7 @@
     <span class="brand-name">RootSense</span>
   </a>
   <nav class="nav" id="site-nav" aria-label="Sections">
-    <a href="#descent">Scales</a>
+    <a href="#scales">Scales</a>
     <a href="#network">Network</a>
     <a href="#impact">Impact</a>
     <a href="#next">Next</a>
@@ -42,67 +42,27 @@
 
   <!-- 1. hero ------------------------------------------------------------ -->
   <section class="hero" id="top">
-    <canvas class="hero3d hx" id="hero3d" style="--i:2" aria-label="A 200 m field in Kenya in 3D, with its trees, its soil, the three RootSense stations and their logger, turning slowly"></canvas>
-    <div class="hero-inner">
-      <div class="hsay hsay-l hx" style="--i:0"><h1>The ground<br>truth under<br>Africa’s farms.</h1></div>
-      <div class="hsay hsay-r hx" style="--i:1"><p>Nine stations on working farms in Kenya, Tanzania and Uganda, reading the soil 5 cm down, so satellites can be checked against the ground.</p></div>
-    </div>
-    <p class="hnote hx" style="--i:3">* 200 m of a Kenyan farm, its trees,<br>stations and logger. SMAP model: NASA/JPL-Caltech</p>
-  </section>
+    <span class="hero-anchor" id="scales" aria-hidden="true"></span>
+    <div class="hero-stick">
+      <canvas class="hero3d hx" id="hero3d" style="--i:0" aria-label="The Kenya farm from above in real satellite imagery. As you scroll, the 3 km satellite cell lifts out and steps down to 1 km, then to the 200 m plot of the land as a block, with its trees, its soil, the three RootSense stations and their logger"></canvas>
 
-  <!-- 2. the descent: four scales, one pixel ----------------------------- -->
-  <section class="descent" id="descent" aria-label="From the satellite pixel to the probe">
-    <div class="descent-stage">
-      <canvas class="dust" id="dust" aria-hidden="true"></canvas>
-      <div class="scale-word" id="scale-word" aria-hidden="true">
-        <span style="--s:0">3 km</span><span style="--s:1">1 km</span><span style="--s:2">200 m</span><span style="--s:3">5 cm</span>
+      <div class="hs1 hero-inner">
+        <h1 class="hs1-mark hx" style="--i:1">The ground truth<br>under Africa’s farms.</h1>
+        <p class="hs1-lede hx" style="--i:2"><span class="flags" role="img" aria-label="Kenya, Tanzania and Uganda"><img src="img/flag-ke.png" alt="" width="96" height="96"><img src="img/flag-tz.png" alt="" width="96" height="96"><img src="img/flag-ug.png" alt="" width="96" height="96"></span>Nine stations on working farms in Kenya, Tanzania and Uganda, reading the soil 5 cm down, so satellites can be checked against the ground.</p>
       </div>
-      <canvas class="field3d" id="field3d" aria-label="The 200 m field in 3D. Drag to turn it."></canvas>
-      <div class="field3d-ui" id="field3d-ui">
-        <div class="field3d-copy">
-          <p class="kicker"><span class="num">05</span>The field, in the round</p>
-          <p class="field3d-lede">The same 200 m, rebuilt from the satellite image: every tree crown it shows, the grass between them and the three stations.</p>
-        </div>
-        <div class="field3d-tools">
-          <span class="field3d-hint">Drag to turn. Right-drag or WASD to move. Pinch to zoom.</span>
-          <span class="field3d-go" data-go aria-label="Go to a station"></span>
-          <button type="button" class="field3d-btn" data-grab aria-pressed="false">Turn the field</button>
-          <button type="button" class="field3d-btn icon" data-zoom="out" aria-label="Zoom out">&minus;</button>
-          <button type="button" class="field3d-btn icon" data-zoom="in" aria-label="Zoom in">+</button>
-          <button type="button" class="field3d-btn" data-reset>Reset view</button>
-        </div>
-      </div>
-      <div class="wrap descent-grid">
-        <div class="descent-copy">
-          <p class="kicker"><span class="num">01</span>From orbit to root</p>
-          <h2 class="h2">One satellite pixel,<br>four scales down.</h2>
+
+      <div class="hs3" aria-label="From the satellite pixel to the probe">
+        <div class="hs3-copy">
+          <p class="kicker"><span class="num">01</span>One satellite pixel, three scales down</p>
+          <h2 class="h2">From one satellite pixel<br>to the farm.</h2>
           <ol class="steps">
-            <li class="step" data-step="0">
-              <span class="step-scale">3 km</span>
-              <h3>SMAP and Sentinel-1</h3>
-              <p>Satellite soil moisture arrives as one value per 3 km cell. That is 900 hectares of farms, roads and bush, reported as a single number.</p>
-            </li>
-            <li class="step" data-step="1">
-              <span class="step-scale">1 km</span>
-              <h3>The nested 1 km cells</h3>
-              <p>The finer product splits each cell into nine. Better, and still far larger than a smallholder field.</p>
-            </li>
-            <li class="step" data-step="2">
-              <span class="step-scale">200 m</span>
-              <h3>The 200 m cell, NISAR’s scale</h3>
-              <p>Each site keeps three stations about 200 m apart, inside one 1 km cell. This is the grid NISAR will map, so the stations can grade it directly.</p>
-            </li>
-            <li class="step" data-step="3">
-              <span class="step-scale">5 cm</span>
-              <h3>The probe</h3>
-              <p>An RXW-T11 probe lies flat 5 cm down and reads water content and temperature every five minutes. The logger sends the record to the cloud every hour.</p>
-            </li>
+            <li class="step"><span class="step-scale">3 km</span><h3>SMAP and Sentinel-1</h3><p>Satellite soil moisture arrives as one value per 3 km cell. That is 900 hectares of farms, roads and bush, reported as a single number.</p></li>
+            <li class="step"><span class="step-scale">1 km</span><h3>The nested 1 km cells</h3><p>The finer product splits each cell into nine. Better, and still far larger than a smallholder field.</p></li>
+            <li class="step"><span class="step-scale">200 m</span><h3>The 200 m cell</h3><p>Three stations in one cell of the grid NISAR will map. Each probe lies 5 cm down.</p></li>
           </ol>
         </div>
-
-        <div class="scene" aria-hidden="true">
-          <div class="stack" id="stack"></div>
-          <div class="probe-card" id="probe-card">
+        <div class="hs3-side">
+          <div class="probe-card">
             <svg viewBox="0 0 240 132">
               <rect class="pc-air" x="0" y="0" width="240" height="40" />
               <rect class="pc-soil" x="0" y="40" width="240" height="92" />
@@ -117,13 +77,10 @@
               <text class="pc-label pc-muted" x="44" y="120">every 5 min, uploaded hourly</text>
             </svg>
           </div>
-          <p class="credit">Kenya site. Imagery: Esri World Imagery.</p>
-          <div class="ruler" aria-hidden="true">
-            <span style="--i:0">3 km</span><span style="--i:1">1 km</span><span style="--i:2">200 m</span><span style="--i:3">5 cm</span>
-            <i class="ruler-dot" id="ruler-dot"></i>
-          </div>
         </div>
       </div>
+
+      <p class="hnote">* Kenya site. Imagery: Esri World Imagery.<br>SMAP model: NASA/JPL-Caltech</p>
     </div>
   </section>
 
@@ -133,6 +90,12 @@
       <p class="kicker"><span class="num">02</span>Why it exists</p>
       <p class="statement-text" data-m="words" data-hl="5 cm">A satellite gives one number for 900 hectares. RootSense checks that number from 5 cm down, on the farms it is meant to describe.</p>
       <p class="statement-note" data-m="rise">It is the only in situ network in Africa built for checking satellite soil moisture products.</p>
+      <dl class="facts statement-facts" data-m="rise">
+        <div><dt>Countries</dt><dd class="dd-flags">3<span class="flags" role="img" aria-label="Kenya, Tanzania and Uganda"><img src="img/flag-ke.png" alt="" width="96" height="96"><img src="img/flag-tz.png" alt="" width="96" height="96"><img src="img/flag-ug.png" alt="" width="96" height="96"></span></dd></div>
+        <div><dt>Stations</dt><dd>9</dd></div>
+        <div><dt>Readings so far</dt><dd data-count-key="readings">765,448</dd></div>
+        <div><dt>Recording since</dt><dd>Jul 2025</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -328,12 +291,10 @@
 <script src="js/vendor/lenis.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/scroll.js"></script>
-<script src="js/motion.js?v=26"></script>
-<script src="js/stack.js?v=26"></script>
-<script src="js/dust.js"></script>
+<script src="js/motion.js?v=33"></script>
 <script src="js/field-data.js"></script>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
-<script type="module" src="js/hero3d.js?v=10"></script>
+<script type="module" src="js/hero3d.js?v=32"></script>
 <script src="js/network.js"></script>
 </body>
 </html>

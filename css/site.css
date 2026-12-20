@@ -683,6 +683,8 @@ svg { display: block; }
   letter-spacing: -0.015em;
   max-width: 1000px;
 }
+.statement-facts { margin-top: var(--space-16); border-top-color: var(--night-line); }
+.statement-facts dt { color: var(--night-ink-3); }
 .statement-note {
   margin-top: var(--space-8);
   font-size: var(--text-lg);
@@ -1410,14 +1412,15 @@ svg { display: block; }
   .workflow .wf-part + .wf-part { border-top: 1px solid var(--line); padding-top: var(--space-4); }
 }
 
-/* ---------- 1. hero, after Oryzo: a dark room, the 3D field in the middle
-   (js/hero3d.js), the title on the left and one sentence on the right ---------- */
+/* ---------- 1. hero: the Kenya farm from above in real satellite imagery;
+   scrolling lifts the 200 m plot out of the land (js/hero3d.js) and hands
+   over to a dark room, then the page moves on ---------- */
 .hero {
   min-height: 0;
-  height: 100vh;
-  height: 100svh;
+  height: 1150vh;
   padding: 0;
   display: block;
+  overflow: clip;
   color: #F3E9DC;
   background:
     radial-gradient(60% 70% at 0% 100%, rgba(150, 82, 40, .42), transparent 70%),
@@ -1425,33 +1428,104 @@ svg { display: block; }
     linear-gradient(180deg, #1C1612 0%, #171210 100%);
 }
 .hero::before { display: none; }
-.hero::after {
+/* the nav's Scales link lands where the scales begin */
+.hero-anchor { position: absolute; left: 0; top: 200vh; width: 1px; height: 1px; }
+.hero-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.hero-stick::after {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: .16;
+  z-index: 1;
+  opacity: calc(var(--r, 0) * .16);
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.hero3d { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
-.hero .hero-inner { position: absolute; inset: 0; z-index: 2; display: block; gap: 0; pointer-events: none; }
-.hsay { position: absolute; top: 50%; transform: translateY(-50%); }
-.hsay-l { left: 8%; }
-.hsay-r { right: 8%; max-width: 210px; }
-.hsay h1 {
-  font-family: var(--font-ui);
-  font-size: clamp(22px, 2.1vw, 34px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+/* the opening is a plain page with the title on top and the land below,
+   as on Sana; the first scroll opens the land to fill the screen */
+.hero-stick::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--canvas);
+  /* solid until the land has opened all the way, so it never goes grey */
+  opacity: calc((1 - var(--o, 0)) * 1000);
 }
-.hsay-r p { font-size: clamp(14px, 1.15vw, 16px); font-weight: 500; line-height: 1.38; letter-spacing: -0.005em; }
+.hero3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  --c: calc(1 - var(--o, 0));
+  clip-path: inset(calc(var(--c) * 50%) 0 0 0);
+}
+
+/* stage 1: the title on the plain page */
+.hero .hero-inner { position: absolute; inset: 0; z-index: 2; display: block; gap: 0; transform: none; pointer-events: none; }
+.hs1 {
+  opacity: var(--a, 1);
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50%;
+  padding: var(--bar-h) 24px 0;
+  text-align: center;
+  color: var(--ink);
+}
+/* .hero .hero-inner sets gap: 0, so the gap is set at the same weight */
+.hero .hs1 { gap: 28px; }
+.hs1-mark {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(40px, 5vw, 80px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.hs1-lede .flags { vertical-align: -5px; margin-right: 10px; }
+.hs1-lede .flags img { width: 22px; height: 22px; }
+.hs1-lede {
+  margin: 0;
+  max-width: 560px;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* stage 3: the three scales, on the same block */
+.hs3 { position: absolute; inset: 0; z-index: 2; opacity: var(--s, 0); pointer-events: none; }
+.hs3-copy {
+  position: absolute;
+  left: 48px;
+  top: 50%;
+  width: min(360px, 25vw);
+  transform: translateY(-50%);
+}
+.hs3 .kicker { color: rgba(243, 233, 220, .6); margin-bottom: 12px; }
+.hs3 .kicker .num { color: var(--night-mark); }
+.hs3 .h2 { margin: 0 0 24px; font-size: clamp(24px, 2.3vw, 36px); line-height: 1.1; color: #F3E9DC; }
+.hs3 .step h3 { color: #F3E9DC; }
+.hs3-side {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  width: 240px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.hs3 .probe-card { position: relative; right: auto; bottom: auto; }
+
+/* the dark room's note */
 .hnote {
   position: absolute;
   right: 48px;
   bottom: 36px;
-  z-index: 2;
+  margin: 0;
   padding-top: 8px;
   border-top: 1px dotted rgba(243, 233, 220, .45);
   font-size: 9px;
@@ -1460,7 +1534,8 @@ svg { display: block; }
   letter-spacing: .04em;
   text-align: right;
   text-transform: uppercase;
-  opacity: .8;
+  opacity: calc(var(--r, 0) * .8);
+  z-index: 2;
 }
 .tag3d {
   position: absolute;
@@ -1479,18 +1554,20 @@ svg { display: block; }
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
+  opacity: var(--t, 0);
 }
 .tag3d.is-logger { background: #B3122A; border-color: transparent; }
+.tag3d.is-probe { margin-top: 52px; }
+
 .hx { opacity: 0; animation: hx-in 1.2s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i) * 140ms + 150ms); }
-.hsay.hx { animation-name: hx-rise; }
 @keyframes hx-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes hx-rise { from { opacity: 0; transform: translateY(calc(-50% + 14px)); } to { opacity: 1; transform: translateY(-50%); } }
 @media (max-width: 760px) {
-  .hsay { transform: none; }
-  .hsay-l { left: 20px; right: 20px; top: calc(var(--bar-h) + 6%); }
-  .hsay-r { left: 20px; right: 20px; top: auto; bottom: 14%; max-width: none; }
-  .hsay.hx { animation-name: hx-in; }
+  .hs1-mark { font-size: clamp(32px, 9vw, 48px); }
   .hnote { right: 20px; bottom: 20px; }
+  .hs3-copy { left: 20px; right: 20px; width: auto; top: calc(var(--bar-h) + 12px); transform: none; }
+  .hs3 .h2 { font-size: 24px; margin-bottom: 12px; }
+  .hs3 .step { padding-top: 6px; padding-bottom: 6px; }
+  .hs3-side { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hx { animation: none; opacity: 1; }

@@ -85,7 +85,10 @@
     /* the bar goes dark over the night sections */
     var night = false;
     [heroSec, descent, statement].forEach(function (s) {
+      if (!s) return;
       var r = s.getBoundingClientRect();
+      /* the hero's opening is a plain light page until the land opens */
+      if (s === heroSec && parseFloat(s.style.getPropertyValue('--o') || '0') < 0.5) return;
       if (r.top <= 28 && r.bottom > 28) night = true;
     });
     bar.classList.toggle('is-night', night);
