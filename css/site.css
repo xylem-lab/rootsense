@@ -1035,7 +1035,19 @@ svg { display: block; }
 .photo { position: relative; border-radius: var(--radius-surface); overflow: hidden; min-height: 180px; border: 1px solid var(--line); }
 .photo:first-child { grid-row: span 2; }
 .photo-fill { position: absolute; inset: 0; transform: scale(calc(1.08 - var(--k, 1) * .08)); }
-.photo-fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-fill { container-type: size; }
+/* the image is square; this square covers the box the way object-fit: cover
+   would, and the pins live inside it, so they stay on their spots whatever
+   shape the box is */
+.photo-sq {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh);
+  height: max(100cqw, 100cqh);
+  transform: translate(-50%, -50%);
+}
+.photo-sq img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* a station on the satellite view: a ring at its surveyed spot, letter beside it */
 .pin {
   position: absolute;
@@ -1183,3 +1195,8 @@ svg { display: block; }
   .trace .t-line { animation: none; stroke-dashoffset: 0; }
   .m-halo, .scroll-cue::after { animation: none; }
 }
+
+/* footer brand: the white UMD logo on the night band */
+.brand-foot { color: var(--night-ink); }
+.brand-foot .brand-umd img { display: block; }
+.brand-foot .brand-name { border-left-color: rgba(241, 238, 234, .24); }
