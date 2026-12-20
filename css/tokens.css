@@ -18,13 +18,14 @@
   --fill:        #D71427;
   --link:        #B3122A;
 
-  /* water: the teal ramp the EO maps use for intensity */
-  --origin:      #0E6F86;
-  --carto-1:     #D7E8ED;
-  --carto-2:     #93C3D0;
-  --carto-3:     #4E92A6;
-  --carto-4:     #0E6F86;
-  --carto-5:     #0A4D5E;
+  /* Xylem's accents for controls, and a soil ramp for moisture: dry soil
+     is pale sand, wet soil is dark brown, so the scale reads like the ground */
+  --origin:      #B3122A;
+  --carto-1:     #E8D9B8;
+  --carto-2:     #C9A971;
+  --carto-3:     #9C7442;
+  --carto-4:     #6E4A2A;
+  --carto-5:     #43291A;
 
   /* the dark band: same ink family, inverted */
   --night:         #1B1512;
@@ -36,12 +37,12 @@
   --night-ink-2:   #B1AAA0;
   --night-ink-3:   #9A9189;
   --night-mark:    #EF5766;
-  --night-origin:  #5CB4CE;
+  --night-origin:  #E3D5C0;
 
   /* station colours, used only in the charts */
-  --st-a: #0E6F86;
+  --st-a: #43291A;
   --st-b: #ED3B4D;
-  --st-c: #8A6A1F;
+  --st-c: #C08A2C;
 
   /* spacing, 4px grid */
   --space-1: 4px;

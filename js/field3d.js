@@ -299,6 +299,11 @@ function start() {
     el.className = 'field3d-tag';
     el.textContent = pin.id;
     ui.appendChild(el);
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', 'Go to station ' + pin.id);
+    el.addEventListener('click', () => flyTo(st));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flyTo(st); } });
     tags.push({ el, st });
   });
 
@@ -307,11 +312,14 @@ function start() {
   controls.enabled = false;
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.enablePan = false;
+  controls.enablePan = true;            /* right-drag, shift-drag or two fingers walk over the field */
+  controls.screenSpacePanning = false;
+  controls.panSpeed = 0.9;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   controls.enableZoom = false;          /* the wheel scrolls the page; zoom is pinch, ctrl+wheel or the buttons */
   controls.minPolarAngle = 12 * deg;
   controls.maxPolarAngle = 84 * deg;
-  controls.minDistance = 40;
+  controls.minDistance = 4;
   controls.maxDistance = 700;
   controls.rotateSpeed = 0.6;
   controls.autoRotateSpeed = 0.5;
@@ -344,7 +352,82 @@ function start() {
   function span(e) { return Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
   ui.querySelector('[data-zoom="in"]').addEventListener('click', () => dolly(0.75));
   ui.querySelector('[data-zoom="out"]').addEventListener('click', () => dolly(1.33));
-  ui.querySelector('[data-reset]').addEventListener('click', () => { tween = { from: pose(), t0: performance.now(), to: endPose() }; });
+  ui.querySelector('[data-reset]').addEventListener('click', () => { fly = null; tween = { from: pose(), t0: performance.now(), to: endPose() }; });
+  const goBox = ui.querySelector('[data-go]');
+  stations.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'field3d-btn icon';
+    b.textContent = pins[i].id;
+    b.setAttribute('aria-label', 'Go to station ' + pins[i].id);
+    b.addEventListener('click', () => flyTo(st));
+    goBox.appendChild(b);
+  });
+
+  /* ---- walking: WASD or arrows move you over the ground, and a station
+     button flies you to it ---- */
+  const keys = new Set();
+  const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+  window.addEventListener('keydown', (e) => {
+    if (!live || !MOVE[e.code] || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    e.preventDefault();
+    keys.add(e.code);
+    controls.autoRotate = false;
+    ui.classList.add('touched');
+    wake();
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', () => keys.clear());
+  const HALF = EXT / 2;
+  function keepOnField() {
+    const t = controls.target;
+    const cx = Math.max(-HALF, Math.min(HALF, t.x)), cz = Math.max(-HALF, Math.min(HALF, t.z));
+    camera.position.x += cx - t.x; camera.position.z += cz - t.z;
+    t.set(cx, Math.max(0, Math.min(12, t.y)), cz);
+  }
+  controls.addEventListener('change', keepOnField);
+  let fly = null;
+  function flyTo(st) {
+    if (!live) return;
+    controls.autoRotate = false;
+    ui.classList.add('touched');
+    const to = new THREE.Vector3(st.position.x, 3.2, st.position.z);
+    const off = camera.position.clone().sub(controls.target);
+    off.setLength(16);
+    if (off.y < 5) off.y = 5;
+    fly = { t0: performance.now(), fromT: controls.target.clone(), toT: to, fromP: camera.position.clone(), toP: to.clone().add(off) };
+    wake();
+  }
+  let lastWalk = 0;
+  function walk(now) {
+    let moved = false;
+    if (fly) {
+      const t = smooth(clamp((now - fly.t0) / 900));
+      controls.target.lerpVectors(fly.fromT, fly.toT, t);
+      camera.position.lerpVectors(fly.fromP, fly.toP, t);
+      if (t >= 1) fly = null;
+      moved = true;
+    }
+    if (keys.size) {
+      const dt = Math.min(0.05, (now - (lastWalk || now)) / 1000);
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      fwd.y = 0; fwd.normalize();
+      const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+      let fx = 0, rx = 0;
+      keys.forEach((k) => { fx += MOVE[k][1]; rx += MOVE[k][0]; });
+      const speed = Math.max(8, camera.position.distanceTo(controls.target)) * 0.9 * dt;
+      const d = fwd.multiplyScalar(fx * speed).add(right.multiplyScalar(rx * speed));
+      controls.target.add(d);
+      camera.position.add(d);
+      keepOnField();
+      moved = true;
+    }
+    lastWalk = keys.size ? now : 0;
+    return moved;
+  }
   const grab = ui.querySelector('[data-grab]');
   grab.addEventListener('click', () => setGrab(!grabbed));
 
@@ -480,6 +563,7 @@ function start() {
     live = F >= 0.999;
     if (live && !was) {
       tween = null;
+      fly = null;
       grow(1);
       place(endPose());
       controls.target.copy(target);
@@ -541,7 +625,8 @@ function start() {
       busy = true;
     } else if (live) {
       camera.setViewOffset(W, H, -offX, -offY, W, H);
-      busy = controls.update() || controls.autoRotate || dragging;
+      const walking = walk(now);
+      busy = controls.update() || walking || controls.autoRotate || dragging;
     } else {
       grow(F);
       place(mix(startPose(), endPose(), smooth(F)));

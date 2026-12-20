@@ -33,6 +33,26 @@
       if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
     });
     el.setAttribute('aria-label', words.join(' '));
+    /* data-hl="5 cm": put a highlighter stroke under those words */
+    var hl = el.getAttribute('data-hl');
+    if (hl) {
+      var want = hl.split(/\s+/), spans = el.querySelectorAll('.w');
+      for (var j = 0; j + want.length <= spans.length; j++) {
+        var hit = want.every(function (t, x) { return spans[j + x].textContent === t; });
+        if (!hit) continue;
+        var mark = document.createElement('mark');
+        mark.className = 'hl';
+        mark.style.setProperty('--i', j);
+        spans[j].parentNode.insertBefore(mark, spans[j]);
+        for (var x = 0; x < want.length; x++) {
+          mark.appendChild(spans[j + x]);
+          if (x < want.length - 1) mark.appendChild(document.createTextNode(' '));
+        }
+        var gap = mark.nextSibling;   /* drop the space the moved words left behind */
+        while (gap && gap.nodeType === 3 && gap.textContent === ' ' && gap.nextSibling && gap.nextSibling.nodeType === 3) { var n = gap.nextSibling; gap.remove(); gap = n; }
+        break;
+      }
+    }
   });
 
   var items = Array.prototype.slice.call(document.querySelectorAll('[data-m], .c-wrap, .road, .photo'));
@@ -63,7 +83,8 @@
       var r = el.getBoundingClientRect();
       if (r.bottom < -vh || r.top > vh * 2) continue;
       var d = parseFloat(el.style.getPropertyValue('--d')) || 0;
-      var k = clamp((vh * 0.94 - r.top - d * vh * 0.04) / (vh * 0.4), 0, 1);
+      var k = clamp((vh * 0.96 - r.top - d * vh * 0.03) / (vh * 0.26), 0, 1);
+      if (y >= max - 4) k = 1;   /* at the very bottom nothing is left half shown */
       k = smooth(k);
       var key = k.toFixed(3);
       if (last[i] !== key) { el.style.setProperty('--k', key); last[i] = key; }

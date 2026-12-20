@@ -51,8 +51,8 @@ svg { display: block; }
 }
 .kicker {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: baseline;
+  gap: var(--space-3);
   font-size: var(--text-md);
   line-height: var(--lead-md);
   font-weight: 500;
@@ -62,16 +62,6 @@ svg { display: block; }
 .kicker .num {
   color: var(--mark);
   font-variant-numeric: tabular-nums;
-}
-.kicker .num::after {
-  content: "";
-  display: inline-block;
-  width: var(--space-6);
-  height: 1px;
-  margin-left: var(--space-2);
-  vertical-align: middle;
-  background: currentColor;
-  opacity: .5;
 }
 .lede {
   font-size: var(--text-lg);
@@ -175,14 +165,10 @@ svg { display: block; }
   justify-content: space-between;
   padding-top: calc(var(--bar-h) + var(--space-24));
   overflow: hidden;
-  background:
-    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% var(--space-16),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / var(--space-16) 100%,
-    var(--canvas);
-  background-blend-mode: normal;
+  background: var(--canvas);
 }
 .hero::before {
-  /* fade the grid out toward the text so it reads as paper, not a table */
+  /* a soft fall of light across the paper */
   content: "";
   position: absolute;
   inset: 0;
@@ -273,23 +259,13 @@ svg { display: block; }
   transition: background-color 80ms linear;
   color: var(--night-ink);
 }
-.descent::before {
-  /* a faint night grid, same rhythm as the hero */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(var(--night-2) 1px, transparent 1px) 0 0 / 100% var(--space-16),
-    linear-gradient(90deg, var(--night-2) 1px, transparent 1px) 0 0 / var(--space-16) 100%;
-  pointer-events: none;
-}
 .descent-stage::before {
   /* a pool of light behind the blocks that warms as you go down */
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60% 55% at 68% 48%, rgba(124, 200, 221, calc(.16 - var(--P, 0) * .12)), transparent 70%),
+    radial-gradient(60% 55% at 68% 48%, rgba(227, 213, 192, calc(.10 - var(--P, 0) * .06)), transparent 70%),
     radial-gradient(55% 50% at 68% 58%, rgba(214, 120, 70, calc(var(--P, 0) * .18)), transparent 72%);
   pointer-events: none;
 }
@@ -365,6 +341,9 @@ svg { display: block; }
 .field3d-btn:hover { background: rgba(241, 238, 234, .16); }
 .field3d-btn:focus-visible { outline: 2px solid var(--night-mark); outline-offset: 2px; }
 .field3d-btn[data-grab] { display: none; }
+.field3d-go { display: inline-flex; gap: var(--space-1); padding: 0 var(--space-1); border-left: 1px solid rgba(241, 238, 234, .14); border-right: 1px solid rgba(241, 238, 234, .14); }
+.field3d-ui.live .field3d-tag { pointer-events: auto; cursor: pointer; }
+.field3d-tag:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .field3d-tag {
   position: absolute;
   left: 0;
@@ -846,7 +825,7 @@ svg { display: block; }
   flex: 1;
   height: 6px;
   border-radius: var(--radius-full);
-  background: linear-gradient(90deg, #EFE3C8, var(--carto-1), var(--carto-2), var(--carto-3), var(--carto-4), var(--carto-5));
+  background: linear-gradient(90deg, #F4EEDC, var(--carto-1), var(--carto-2), var(--carto-3), var(--carto-4), var(--carto-5));
 }
 
 .net-sites { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -1056,9 +1035,31 @@ svg { display: block; }
 .photo { position: relative; border-radius: var(--radius-surface); overflow: hidden; min-height: 180px; border: 1px solid var(--line); }
 .photo:first-child { grid-row: span 2; }
 .photo-fill { position: absolute; inset: 0; transform: scale(calc(1.08 - var(--k, 1) * .08)); }
-.f1 { background: linear-gradient(180deg, #C9D6CF 0%, #DCD5BC 46%, #8B6A4E 47%, #6E5039 100%); }
-.f2 { background: linear-gradient(160deg, #D9D1B8 0%, #B49A73 60%, #7A5A40 100%); }
-.f3 { background: linear-gradient(180deg, #CFDDD6 0%, #9FB38A 55%, #6F8456 56%, #4F6238 100%); }
+.photo-fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a station on the satellite view: a ring at its surveyed spot, letter beside it */
+.pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--mark), 0 1px 6px rgba(0, 0, 0, .4);
+  font: 600 12px/1 var(--font-ui);
+  font-style: normal;
+  color: transparent;
+}
+.pin::after {
+  content: attr(data-s);
+  position: absolute;
+  left: 16px;
+  top: -4px;
+  padding: 2px 5px;
+  border-radius: var(--radius-control);
+  background: var(--mark);
+  color: #fff;
+  font: 600 12px/1 var(--font-ui);
+}
 .photo figcaption {
   position: absolute;
   left: var(--space-3);
@@ -1072,7 +1073,7 @@ svg { display: block; }
   font-size: var(--text-sm);
   color: var(--ink-2);
 }
-.photo figcaption::after { content: "photo to add"; margin-left: var(--space-2); color: var(--ink-3); }
+.photo figcaption span { margin-left: var(--space-2); color: var(--ink-3); }
 
 .people {
   display: grid;
@@ -1103,9 +1104,36 @@ svg { display: block; }
 /* ---------- scroll-linked reveals (motion.js writes --k) ---------- */
 [data-m="rise"] {
   opacity: var(--k, 1);
-  transform: translateY(calc((1 - var(--k, 1)) * 32px));
-  filter: blur(calc((1 - var(--k, 1)) * 4px));
+  transform: translateY(calc((1 - var(--k, 1)) * 24px));
 }
+/* a fluorescent highlighter pulled across the words as they arrive: a
+   slightly tilted, uneven stroke behind the text, the ink turning dark on it */
+.hl {
+  --hp: clamp(0, calc((var(--k, 1) * (var(--n) + 3) - var(--i) - 1.5) / 2.5), 1);
+  position: relative;
+  isolation: isolate;
+  background: none;
+  color: color-mix(in srgb, var(--ink) calc(var(--hp) * 100%), var(--night-ink));
+  padding: 0 .08em;
+}
+.hl::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -.12em;
+  right: -.14em;
+  top: .14em;
+  bottom: .02em;
+  border-radius: .18em .5em .26em .6em / .5em .2em .55em .25em;
+  background:
+    linear-gradient(176deg, rgba(255, 255, 255, .22), transparent 30%, transparent 70%, rgba(170, 160, 0, .18)),
+    repeating-linear-gradient(90deg, transparent 0 .9em, rgba(200, 190, 20, .14) .9em 1.05em),
+    #F2EC4B;
+  opacity: .93;
+  transform-origin: 0 50%;
+  transform: rotate(-1.2deg) skewX(-8deg) scaleX(var(--hp));
+}
+.hl .w { opacity: 1; }
 [data-m="words"] .w {
   --w: clamp(0, calc(var(--k, 1) * (var(--n) + 3) - var(--i)), 1);
   display: inline-block;

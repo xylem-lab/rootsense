@@ -72,8 +72,8 @@
     var y = function (v) { return H - 8 - (v - Y0) / (Y1 - Y0) * (H - 24); };
     var defs = el('defs', {}, svg);
     var g = el('linearGradient', { id: 'trace-fill', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el('stop', { offset: '0', 'stop-color': '#0E6F86', 'stop-opacity': '.16' }, g);
-    el('stop', { offset: '1', 'stop-color': '#0E6F86', 'stop-opacity': '0' }, g);
+    el('stop', { offset: '0', 'stop-color': '#B3122A', 'stop-opacity': '.12' }, g);
+    el('stop', { offset: '1', 'stop-color': '#B3122A', 'stop-opacity': '0' }, g);
     /* area under each continuous run */
     var area = '', run = [];
     function flush() {

@@ -118,7 +118,7 @@
   var GAP = [0.4, 0.46, 0.7];
   var atmo = section.querySelector('.descent-stage');
   /* the light changes on the way down: night sky, then dusk, then soil */
-  var SKY = [[16, 20, 26], [24, 22, 24], [34, 24, 18], [40, 26, 17]];
+  var SKY = [[27, 21, 18], [30, 23, 19], [34, 24, 18], [40, 26, 17]];
 
   var plates = [];
   for (var p = 0; p < 4; p++) {
@@ -277,7 +277,7 @@
     d.onload = function () {
       var m = document.createElement('script');
       m.type = 'module';
-      m.src = 'js/field3d.js?v=5';
+      m.src = 'js/field3d.js?v=6';
       document.body.appendChild(m);
     };
     document.body.appendChild(d);

@@ -33,7 +33,7 @@
     var scroll = window.scrollY;
     ctx.clearRect(0, 0, W, H);
     /* sky: cool and twinkling; soil: warm and coarse */
-    var r = Math.round(200 + 30 * d), g = Math.round(225 - 70 * d), b = Math.round(240 - 150 * d);
+    var r = Math.round(236 - 6 * d), g = Math.round(222 - 66 * d), b = Math.round(196 - 106 * d);
     for (var i = 0; i < motes.length; i++) {
       var m = motes[i];
       var drift = STILL ? 0 : t * 0.000012 * m.v;
