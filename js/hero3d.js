@@ -115,7 +115,7 @@ function start() {
   const SCALES = [
     { depth: EXT * 0.06, top: gridTop('img/plate-1.jpg', 3), from: 1 / 3 },
     { depth: EXT * 0.12, top: gridTop('img/plate-2.jpg', 5), from: 1 / 5 },
-    { depth: DEPTH * 1.15, top: tex('img/plate-3.jpg'), from: 1 / 5 },
+    { depth: DEPTH * 0.7, top: tex('img/plate-3.jpg'), from: 1 / 5 },   /* shallow enough to frame at the same size as the others */
   ];
   /* where each block's top sits in the column: under the one above, with a
      gap that grows, as on the first site */
@@ -442,14 +442,14 @@ function start() {
   let lastP = -1, lastT = -1;
   const steps = Array.from(section.querySelectorAll('.hs3 .step'));
 
-  /* the deep 200 m block is framed smaller, to leave room for the probe card */
+  /* one framing for all three blocks */
   let fitK = 1;
   function placeCamera(k, lift, narrow, up, aimDepth) {
     /* fit a sphere that holds the turning block, the deepest one included */
     const R = 155;
     const wide = camera.aspect > 1;
     const t = Math.tan(camera.fov * Math.PI / 360);
-    const half = Math.min(Math.atan(t * camera.aspect * (wide ? lerp(0.52, 0.8 * fitK, narrow) : 0.94)), Math.atan(t * (wide ? lerp(0.82, 1.2 * fitK, narrow) : lerp(0.44, 0.34, narrow))));   /* wide: the room's blocks fill the height */
+    const half = Math.min(Math.atan(t * camera.aspect * (wide ? lerp(0.52, 0.8 * fitK, narrow) : lerp(0.94, 1.08 * fitK, narrow))), Math.atan(t * (wide ? lerp(0.82, 1.2 * fitK, narrow) : lerp(0.44, 0.8 * fitK, narrow))));   /* wide: the room's blocks fill the height */
     const dist = R / Math.sin(half);
     /* from straight above, the 3 km cell takes 40% of a wide screen's width
        (80% of a phone's), so the 9 km around it fills the rest */
@@ -477,6 +477,7 @@ function start() {
   lead.append(leadPath, leadDot);
   room.appendChild(lead);
   const card = section.querySelector('.hs3 .probe-card');
+  const copyEl = section.querySelector('.hs3-copy');
   function placeLead(show) {
     lead.style.opacity = show.toFixed(3);
     if (show < 0.01 || !probe || !card) return;
@@ -598,7 +599,9 @@ function start() {
       /* a block you have left fades out and rises off the top, so only
          the one you are on is in view */
       const past = clamp(u, 0, 1);   /* T is already eased: twist and rise run together */
-      const o = (j === 0 ? 1 : clamp(e * 2.2, 0, 1)) * (1 - past) * (u < -1 ? 0 : 1);
+      /* on a phone the text sits above the blocks, so a leaving block is gone before it gets there */
+      const gone = camera.aspect < 0.9 ? sm(0, 0.45, u) : past;
+      const o = (j === 0 ? 1 : clamp(e * 2.2, 0, 1)) * (1 - gone) * (u < -1 ? 0 : 1);
       setOpacity(lv, o);
       lv.g.visible = o > 0.003;
       lv.g.scale.setScalar(sc);
@@ -627,8 +630,11 @@ function start() {
     view.el = 32; view.az = 32 + T * 16;
     bob = 0;
     /* the blocks are framed closer in the room, so the orbit tightens with them */
-    const oR = ORBIT_R * lerp(1, 0.72, S), oY = ORBIT_Y * lerp(1, 0.5, S);
-    sat.position.set(Math.cos(orbit) * oR, lift + oY + Math.sin(orbit * 2) * 6, Math.sin(orbit) * oR * 0.55);
+    /* on a phone the text sits above the blocks, so the orbit stays low and close */
+    const tall = camera.aspect < 0.9;
+    const oR = ORBIT_R * lerp(1, tall ? 0.6 : 0.72, S), oY = ORBIT_Y * lerp(1, tall ? 0.22 : 0.5, S);
+    /* the orbit rides with the block in view, not the first one */
+    sat.position.set(Math.cos(orbit) * oR, lift + camY + oY + Math.sin(orbit * 2) * 6, Math.sin(orbit) * oR * 0.55);
     sat.rotation.set(SAT_TILT[0], -orbit + Math.PI / 2 + SAT_TILT[1], SAT_TILT[2]);
     if (explore) {
       controls.update();
@@ -638,17 +644,25 @@ function start() {
       requestAnimationFrame(frame);
       return;
     }
-    fitK = lerp(1, 0.9, sm(1, 2, T));   /* the deep 200 m block only a touch smaller, so all three read the same size */
     placeCamera(tilt, lift, S, 0, aimDepth);
     /* while the picture sits in the lower part of the page, the camera
        frames the 3 km cell in the middle of that part */
     const w = canvas.clientWidth, h = canvas.clientHeight;
     /* on a phone the scales' text takes the top, so the blocks sit lower */
-    const shift = (1 - O) * h * (1 - SPLIT) * 0.4 + (camera.aspect < 0.9 ? S * h * 0.1 : 0);
+    const shift = (1 - O) * h * (1 - SPLIT) * 0.4 + (camera.aspect < 0.9 ? S * h * lerp(0.1, -0.02, sm(1, 2, T)) : 0);
     /* on a wide screen the blocks sit in the open space right of the text,
        a little less far right at 200 m to leave room for the probe card */
     const side = camera.aspect > 1.2 ? -S * w * 0.13 : 0;
     if (shift > 0.5 || side < -0.5) camera.setViewOffset(w, h, side, -shift, w, h); else camera.clearViewOffset();
+    /* on a phone the text sits above the blocks: the satellite shrinks
+       away before it reaches the words, and grows back below them */
+    if (camera.aspect < 0.9 && copyEl) {
+      camera.updateMatrixWorld();
+      v3.copy(sat.position).project(camera);
+      const sy = (1 - v3.y) / 2 * h;
+      const textBottom = copyEl.getBoundingClientRect().bottom - room.getBoundingClientRect().top;
+      sat.scale.setScalar(clamp((sy - textBottom - 40) / 60, 0, 1) + 1e-4);
+    } else sat.scale.setScalar(1);
     renderer.render(scene, camera);
     placeTags([0, 0, R * sm(1.7, 2, T)]);
     placeLead(R * sm(1.8, 2, T) * PC);

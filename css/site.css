@@ -1108,6 +1108,10 @@ svg { display: block; }
   color: var(--ink-2);
 }
 .photo figcaption span { margin-left: var(--space-2); color: var(--ink-3); }
+/* the caption stays one line; a narrow card keeps the site name only */
+.photo { container-type: inline-size; }
+.photo figcaption { white-space: nowrap; max-width: calc(100% - 2 * var(--space-3)); overflow: hidden; }
+@container (max-width: 260px) { .photo figcaption span { display: none; } }
 
 /* credits, as the network sites list them: who leads, who built it, who funds it */
 .credits {
@@ -1160,6 +1164,9 @@ svg { display: block; }
 .hl {
   --hp: clamp(0, calc((var(--k, 1) * (var(--n) + 3) - var(--i) - 1.5) / 2.5), 1);
   position: relative;
+  /* the marked words never split across two lines, so the stroke stays whole */
+  display: inline-block;
+  white-space: nowrap;
   isolation: isolate;
   background: none;
   color: color-mix(in srgb, var(--ink) calc(var(--hp) * 100%), var(--night-ink));
@@ -1683,15 +1690,31 @@ svg { display: block; }
   .hs1-by { margin-top: -4px; font-size: 11px; }
   .hs1-by .by-full { display: none; }
   .hs1-by .by-short { display: inline; }
-  .hnote { left: auto; right: 20px; bottom: 20px; text-align: right; }
-  .hs3-copy { left: 20px; right: 20px; width: auto; top: calc(var(--bar-h) + 12px); transform: none; }
-  .hs3 .h2 { font-size: 24px; margin-bottom: 12px; }
-  .hs3 .step { padding-top: 6px; padding-bottom: 6px; }
+  /* phones: the title, then only the step you are on, then the blocks */
+  .hs3-copy { left: 24px; right: 24px; width: auto; top: calc(var(--bar-h) + 24px); transform: none; }
+  .hs3 .kicker { font-size: 12px; margin-bottom: 10px; }
+  .hs3 .h2 { font-size: 26px; line-height: 1.12; margin-bottom: 20px; }
+  .hs3 .steps { display: grid; gap: 0; }
+  .hs3 .step {
+    grid-area: 1 / 1;
+    display: block;
+    padding: 0;
+    border-left: 0;
+    opacity: var(--f);
+    transform: translateY(calc((1 - var(--f)) * 10px));
+  }
+  .hs3 .step::before { display: none; }
+  .hs3 .step-scale { display: block; padding: 0; margin-bottom: 4px; font-size: 13px; color: var(--night-mark); }
+  .hs3 .step h3 { font-size: 18px; line-height: 1.3; padding: 0; margin-bottom: 6px; }
+  .hs3 .step p { max-height: none; font-size: 14px; line-height: 1.5; opacity: 1; }
   /* the probe card sits under the farm, above the explore button */
-  .hs3-side { left: 20px; right: auto; top: auto; bottom: 20px; width: min(260px, calc(100% - 40px)); transform: none; gap: 0; }
-  .hs3 .probe-card { display: block; width: 100%; }
-  /* the credits give way to the probe card at the 200 m step */
-  .hnote { font-size: 8px; max-width: 150px; opacity: calc(1 - var(--pc, 0)); }
+  .hs3-side { left: 24px; right: 24px; top: auto; bottom: 24px; width: auto; transform: none; gap: 0; }
+  .hs3 .probe-card { display: block; width: 100%; padding: 8px 12px; }
+  .hs3 .probe-card svg { max-height: 104px; }
+  .explore-open { height: 44px; margin-top: 10px; }
+  /* one short credit line, which gives way to the probe card at 200 m */
+  .hnote { left: 24px; right: 24px; bottom: 20px; max-width: none; font-size: 9px; text-align: left; opacity: calc(var(--r, 0) * .7 * (1 - var(--pc, 0))); }
+  .hnote .hn-x { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hx { animation: none; opacity: 1; }
