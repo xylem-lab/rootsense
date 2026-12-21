@@ -1460,6 +1460,11 @@ svg { display: block; }
 .hero::before { display: none; }
 /* the nav's Scales link lands where the scales begin */
 .hero-anchor { position: absolute; left: 0; top: 200vh; width: 1px; height: 1px; }
+/* a phone: about 40% less scroll, so a swipe or two moves one scale to the next */
+@media (max-width: 760px) {
+  .hero { height: 720vh; }
+  .hero-anchor { top: 125vh; }
+}
 .hero-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .hero-stick::after {
   content: "";
@@ -1484,7 +1489,7 @@ svg { display: block; }
 .hero3d {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;   /* above the title: the land slides up over it */
   width: 100%;
   height: 100%;
   display: block;
@@ -1494,6 +1499,9 @@ svg { display: block; }
 
 /* stage 1: the title on the plain page */
 .hero .hero-inner { position: absolute; inset: 0; z-index: 2; display: block; gap: 0; transform: none; pointer-events: none; }
+/* the title sits under the land, which covers it as it opens; it is never faded in view */
+.hero .hs1.hero-inner { z-index: 0; }
+.hero .hs1.hero-inner a { pointer-events: auto; }
 .hs1 {
   opacity: var(--a, 1);
   display: flex !important;
@@ -1701,7 +1709,8 @@ svg { display: block; }
     display: block;
     padding: 0;
     border-left: 0;
-    opacity: var(--f);
+    /* one step at a time: the old text is gone before the new one shows */
+    opacity: clamp(0, calc((var(--f) - .06) * 5.5), 1);
     transform: translateY(calc((1 - var(--f)) * 10px));
   }
   .hs3 .step::before { display: none; }

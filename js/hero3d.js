@@ -565,7 +565,7 @@ function start() {
                    200 m plot with its three stations */
     const O = NOEASE && /open0/.test(location.search) ? 0 : eo(0, 0.06, p);
     const rise = eo(0.05, 0.16, p), tilt = eo(0.05, 0.19, p), fade = sm(0.12, 0.19, p);
-    const A = 1 - eo(0, 0.04, p);
+    const A = 1 - sm(0.058, 0.07, p);   /* gone only once the land has covered it */
     const R = sm(0.18, 0.22, p);
     /* the move into the room runs long and overlaps the rise, so it reads as one glide */
     const S = sm(0.12, 0.26, p);
