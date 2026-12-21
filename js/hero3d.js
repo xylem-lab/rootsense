@@ -527,6 +527,7 @@ function start() {
         controls.keyPanSpeed = 28;
         controls.listenToKeyEvents(window);
       }
+      canvas.style.touchAction = 'none';   /* a drag turns the farm while exploring */
       camera.clearViewOffset();
       controls.target.copy(farmCentre());
       controls.enabled = true;
@@ -537,7 +538,10 @@ function start() {
       closeBtn && closeBtn.focus();
     } else {
       if (controls) controls.enabled = false;
-      openBtn && openBtn.focus();
+      /* the controls block touch scrolling on the canvas; give it back, or a
+         phone cannot scroll the page again after exploring */
+      canvas.style.touchAction = '';
+      openBtn && openBtn.focus({ preventScroll: true });
     }
     size();
   }
