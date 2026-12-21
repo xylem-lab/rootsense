@@ -626,7 +626,7 @@ function start() {
     frameMat.opacity = 0.9 * (1 - sm(0.08, 0.2, p));
     plot.visible = frameMat.opacity > 0.01;
     /* the satellite belongs to the 3 km step only */
-    const satK = 1 - sm(0.05, 0.5, T);
+    const satK = 1 - sm(0.45, 0.9, T);   /* it leaves with the 3 km block, then fades */
     sat.visible = R > 0.01 && satK > 0.01;
     /* the room's own slow turning starts once the land has gone */
     /* as on the first site: one fixed tilt, and a slow, steady turn tied
@@ -637,8 +637,8 @@ function start() {
     /* on a phone the text sits above the blocks, so the orbit stays low and close */
     const tall = camera.aspect < 0.9;
     const oR = ORBIT_R * lerp(1, tall ? 0.6 : 0.72, S), oY = ORBIT_Y * lerp(1, tall ? 0.22 : 0.5, S);
-    /* the orbit rides with the block in view, not the first one */
-    sat.position.set(Math.cos(orbit) * oR, lift + camY + oY + Math.sin(orbit * 2) * 6, Math.sin(orbit) * oR * 0.55);
+    /* the orbit rides on the 3 km block: as that block rises away, the satellite rises with it */
+    sat.position.set(Math.cos(orbit) * oR, lift + levels[0].g.position.y + oY + Math.sin(orbit * 2) * 6, Math.sin(orbit) * oR * 0.55);
     sat.rotation.set(SAT_TILT[0], -orbit + Math.PI / 2 + SAT_TILT[1], SAT_TILT[2]);
     if (explore) {
       controls.update();
