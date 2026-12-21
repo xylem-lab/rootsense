@@ -555,7 +555,7 @@ function start() {
     if (!reduced) orbit += dt * (Math.PI * 2 / 26);   /* the satellite passes every 26 s */
     /* the scroll is eased once more here, so each move glides */
     const target = progress();
-    pe += (target - pe) * (NOEASE ? 1 : 1 - Math.exp(-dt * 10));
+    pe += (target - pe) * (NOEASE ? 1 : 1 - Math.exp(-dt * 6));
     if (Math.abs(target - pe) < 0.0002) pe = target;
     const p = pe;
     /* the timeline, as fractions of the hero's scroll:
@@ -567,14 +567,13 @@ function start() {
     const rise = eo(0.05, 0.16, p), tilt = eo(0.05, 0.19, p), fade = sm(0.12, 0.19, p);
     const A = 1 - eo(0, 0.04, p);
     const R = sm(0.18, 0.22, p);
-    const S = sm(0.19, 0.24, p);
+    /* the move into the room runs long and overlaps the rise, so it reads as one glide */
+    const S = sm(0.12, 0.26, p);
     /* as on the first site: the scales move straight with the scroll, no
        holds and no motion of their own */
-    /* each scale holds still briefly at the start of its scroll, then the
-       change runs in one move: the old block twists out as the new one
-       twists in. Nothing drifts while you read. */
+    /* the old block twists out as the new one twists in, in step with the scroll */
     const TR = 2 * clamp((p - 0.25) / 0.6, 0, 1);
-    const T = Math.floor(TR) + sm(0.12, 1, TR - Math.floor(TR));
+    const T = TR;   /* no holds: the blocks move with every bit of scroll */
     const PC = sm(0.84, 0.89, p);
     if (p !== lastP) {
       const st = section.style;
