@@ -31,6 +31,8 @@ function start() {
   const LOW = coarse || (navigator.hardwareConcurrency || 8) <= 4;
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  /* starts moving at once, settles gently: for the first moves, so the first scroll shows */
+  const eo = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return 1 - (1 - t) * (1 - t); };
   const lerp = (a, b, k) => a + (b - a) * k;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -478,6 +480,7 @@ function start() {
   room.appendChild(lead);
   const card = section.querySelector('.hs3 .probe-card');
   const copyEl = section.querySelector('.hs3-copy');
+  const sideEl = section.querySelector('.hs3-side');
   function placeLead(show) {
     lead.style.opacity = show.toFixed(3);
     if (show < 0.01 || !probe || !card) return;
@@ -552,7 +555,7 @@ function start() {
     if (!reduced) orbit += dt * (Math.PI * 2 / 26);   /* the satellite passes every 26 s */
     /* the scroll is eased once more here, so each move glides */
     const target = progress();
-    pe += (target - pe) * (NOEASE ? 1 : 1 - Math.exp(-dt * 3));
+    pe += (target - pe) * (NOEASE ? 1 : 1 - Math.exp(-dt * 10));
     if (Math.abs(target - pe) < 0.0002) pe = target;
     const p = pe;
     /* the timeline, as fractions of the hero's scroll:
@@ -560,18 +563,18 @@ function start() {
        .06 to .19  the 3 km cell lifts out and the land fades
        .19 to 1    the dark room and the scales: 3 km, 1 km, then the
                    200 m plot with its three stations */
-    const O = NOEASE && /open0/.test(location.search) ? 0 : sm(0, 0.06, p);
-    const rise = sm(0.06, 0.16, p), tilt = sm(0.06, 0.19, p), fade = sm(0.12, 0.19, p);
-    const A = 1 - sm(0, 0.04, p);
+    const O = NOEASE && /open0/.test(location.search) ? 0 : eo(0, 0.06, p);
+    const rise = eo(0.05, 0.16, p), tilt = eo(0.05, 0.19, p), fade = sm(0.12, 0.19, p);
+    const A = 1 - eo(0, 0.04, p);
     const R = sm(0.18, 0.22, p);
     const S = sm(0.19, 0.24, p);
     /* as on the first site: the scales move straight with the scroll, no
        holds and no motion of their own */
-    /* each scale holds still for the first third of its scroll, then the
+    /* each scale holds still briefly at the start of its scroll, then the
        change runs in one move: the old block twists out as the new one
        twists in. Nothing drifts while you read. */
     const TR = 2 * clamp((p - 0.25) / 0.6, 0, 1);
-    const T = Math.floor(TR) + sm(0.35, 1, TR - Math.floor(TR));
+    const T = Math.floor(TR) + sm(0.12, 1, TR - Math.floor(TR));
     const PC = sm(0.84, 0.89, p);
     if (p !== lastP) {
       const st = section.style;
@@ -623,7 +626,9 @@ function start() {
     ground.visible = fade < 1;
     frameMat.opacity = 0.9 * (1 - sm(0.08, 0.2, p));
     plot.visible = frameMat.opacity > 0.01;
-    sat.visible = R > 0.01;
+    /* the satellite belongs to the 3 km step only */
+    const satK = 1 - sm(0.05, 0.5, T);
+    sat.visible = R > 0.01 && satK > 0.01;
     /* the room's own slow turning starts once the land has gone */
     /* as on the first site: one fixed tilt, and a slow, steady turn tied
        to the scroll, never a move of its own */
@@ -649,11 +654,34 @@ function start() {
        frames the 3 km cell in the middle of that part */
     const w = canvas.clientWidth, h = canvas.clientHeight;
     /* on a phone the scales' text takes the top, so the blocks sit lower */
-    const shift = (1 - O) * h * (1 - SPLIT) * 0.4 + (camera.aspect < 0.9 ? S * h * lerp(0.1, -0.02, sm(1, 2, T)) : 0);
+    const shift = (1 - O) * h * (1 - SPLIT) * 0.4;
     /* on a wide screen the blocks sit in the open space right of the text,
        a little less far right at 200 m to leave room for the probe card */
     const side = camera.aspect > 1.2 ? -S * w * 0.13 : 0;
-    if (shift > 0.5 || side < -0.5) camera.setViewOffset(w, h, side, -shift, w, h); else camera.clearViewOffset();
+    if (camera.aspect < 0.9 && S > 0 && copyEl && sideEl) {
+      /* a phone: every block fills the same band, from under the text to
+         above the probe card, measured on the page as it is */
+      camera.clearViewOffset(); camera.zoom = 1; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+      const boxOf = (j) => {
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const yy of [STACK[j] + 12, STACK[j] - SCALES[j].depth]) {
+          v3.set(sx * EXT / 2, yy + lift, sz * EXT / 2).project(camera);
+          const px = v3.x * w / 2, py = -v3.y * h / 2;
+          x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+        }
+        return [x0, x1, y0, y1];
+      };
+      const a = boxOf(ti), b = boxOf(Math.min(2, ti + 1));
+      const [x0, x1, y0, y1] = a.map((v, i) => lerp(v, b[i], tf));
+      const roomTop = room.getBoundingClientRect().top;
+      const bandTop = copyEl.getBoundingClientRect().bottom - roomTop + 48;   /* room for the station tags */
+      const bandBot = sideEl.getBoundingClientRect().top - roomTop - 12;
+      const z = clamp(Math.min((bandBot - bandTop) / (y1 - y0), (w - 24) / (x1 - x0)), 0.3, 3);
+      const dy = (bandTop + bandBot) / 2 - h / 2 - z * (y0 + y1) / 2;
+      camera.zoom = lerp(1, z, S);
+      camera.updateProjectionMatrix();
+      camera.setViewOffset(w, h, S * z * (x0 + x1) / 2, -(shift + S * dy), w, h);
+    } else if (shift > 0.5 || side < -0.5) camera.setViewOffset(w, h, side, -shift, w, h); else camera.clearViewOffset();
     /* on a phone the text sits above the blocks: the satellite shrinks
        away before it reaches the words, and grows back below them */
     if (camera.aspect < 0.9 && copyEl) {
@@ -661,8 +689,8 @@ function start() {
       v3.copy(sat.position).project(camera);
       const sy = (1 - v3.y) / 2 * h;
       const textBottom = copyEl.getBoundingClientRect().bottom - room.getBoundingClientRect().top;
-      sat.scale.setScalar(clamp((sy - textBottom - 40) / 60, 0, 1) + 1e-4);
-    } else sat.scale.setScalar(1);
+      sat.scale.setScalar(clamp((sy - textBottom - 40) / 60, 0, 1) * satK + 1e-4);
+    } else sat.scale.setScalar(satK + 1e-4);
     renderer.render(scene, camera);
     placeTags([0, 0, R * sm(1.7, 2, T)]);
     placeLead(R * sm(1.8, 2, T) * PC);

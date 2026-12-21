@@ -619,6 +619,7 @@ svg { display: block; }
   pointer-events: none;
 }
 .probe-card svg { width: 100%; height: auto; overflow: visible; }
+.pc-short { display: none; }
 .pc-air { fill: var(--night-2); }
 .pc-soil { fill: #3A2A20; }
 .pc-ground { stroke: #6B5444; stroke-width: 1.5; }
@@ -1709,9 +1710,12 @@ svg { display: block; }
   .hs3 .step p { max-height: none; font-size: 14px; line-height: 1.5; opacity: 1; }
   /* the probe card sits under the farm, above the explore button */
   .hs3-side { left: 24px; right: 24px; top: auto; bottom: 24px; width: auto; transform: none; gap: 0; }
-  .hs3 .probe-card { display: block; width: 100%; padding: 8px 12px; }
-  .hs3 .probe-card svg { max-height: 104px; }
-  .explore-open { height: 44px; margin-top: 10px; }
+  /* a phone: the probe is one short line, not a drawing, so the block keeps the room */
+  .hs3 .probe-card { display: block; width: 100%; padding: 0 0 0 12px; background: none; border: 0; border-left: 2px solid var(--night-mark); border-radius: 0; box-shadow: none; }
+  .hs3 .probe-card svg { display: none; }
+  .hs3 .pc-short { display: block; margin: 0; font-size: 13px; line-height: 1.45; color: var(--night-ink-2); }
+  .hs3 .pc-short b { font-weight: 500; color: #F3E9DC; }
+  .explore-open { width: fit-content; height: 40px; margin-top: 12px; padding: 0 16px; gap: 10px; }
   /* one short credit line, which gives way to the probe card at 200 m */
   .hnote { left: 24px; right: 24px; bottom: 20px; max-width: none; font-size: 9px; text-align: left; opacity: calc(var(--r, 0) * .7 * (1 - var(--pc, 0))); }
   .hnote .hn-x { display: none; }
